@@ -247,3 +247,13 @@ footer#site-footer .fine{color:rgba(255,255,255,.38);font-size:12px}
 #hero .heroph video{width:100%;height:100%;object-fit:cover;object-position:70% 25%;display:block}
 @media (max-width:900px){#hero .heroph video{object-position:62% 30%}}
 @media (prefers-reduced-motion:reduce){#hero .heroph video{display:none}#hero .heroph{background:url(/video/hero-poster.webp) 70% 25%/cover no-repeat}}
+/* banner photos: athlete on turf (session) + court (anyhour) */
+#session .ph img{object-position:50% 0%}
+#anyhour .ph img{object-position:50% 0%}
+#session::after,#anyhour::after{background:linear-gradient(to top,rgba(10,8,20,.85) 0%,rgba(10,8,20,.4) 38%,rgba(10,8,20,.06) 100%)}
+@media (min-width:901px){
+  #session h2{grid-column:1/8;font-size:clamp(48px,6.4vw,104px)}
+  #session .side{grid-column:1/6;align-self:start;margin-top:22px}
+  #anyhour h2{grid-column:8/13;font-size:clamp(44px,5.4vw,88px);text-align:right}
+  #anyhour .side{grid-column:1/5}
+}

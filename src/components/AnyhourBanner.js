@@ -2,7 +2,7 @@ export default function AnyhourBanner() {
   return (
     <section className="banner right" id="anyhour" aria-label="Train with intent">
       <div className="ph">
-        <img src="/assets/lifestyle.webp" alt="" loading="lazy" />
+        <img src="/assets/ban-court.webp" alt="" loading="lazy" />
       </div>
       <div className="wrap">
         <div className="grid">

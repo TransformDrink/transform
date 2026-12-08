@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Transform Performance Energy — website
 
-## Getting Started
+Next.js 16 (App Router, JavaScript, React Compiler) + Supabase (auth, database).
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in the keys below
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supabase setup (one time)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+1. Create a project at supabase.com → **Project Settings → API**: copy `Project URL`, `anon public` key and `service_role` key into `.env.local`.
+2. **SQL Editor** → paste `supabase/schema.sql` → Run. Creates tables (profiles, products, orders, subscriptions, contact_messages), RLS policies and the signup trigger.
+3. **Authentication → Providers → Google** → enable. In Google Cloud Console create an OAuth client (Web), add the redirect URI Supabase shows (`https://<project>.supabase.co/auth/v1/callback`), paste client ID/secret into Supabase.
+4. **Authentication → URL Configuration**: Site URL = `https://drinktransform.com`; Redirect URLs = `https://drinktransform.com/auth/callback`, `http://localhost:3000/auth/callback`.
+5. Sign in once on the site, then in SQL Editor:
+   `update public.profiles set role = 'admin' where email = 'info@drinktransform.com';` (use the email you signed in with).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+| Path | What |
+|---|---|
+| `/` | Home (single-page site) |
+| `/about`, `/faq`, `/contact`, `/privacy`, `/terms`, `/refund` | Public pages |
+| `/signin` | Google + email-link sign in |
+| `/dashboard` | User: orders, subscription, profile |
+| `/admin` | Admin: overview, messages, orders, users, products (role = admin only) |
 
-To learn more about Next.js, take a look at the following resources:
+Contact form submissions are stored in `contact_messages` and shown in `/admin/messages`. Set `RESEND_API_KEY` to also forward them to `info@drinktransform.com` (verify the domain at resend.com first).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy (Vercel)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add the same env vars in Vercel → Project → Settings → Environment Variables, set `NEXT_PUBLIC_SITE_URL=https://drinktransform.com`.

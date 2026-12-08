@@ -1,21 +1,25 @@
+import NavAuth from './NavAuth';
+
 export default function Nav() {
   return (
     <>
     <div id="bar" aria-hidden="true" />
     <nav className="top sn" aria-label="Main">
-      <a className="brand" href="#top">
+      <a className="brand" href="/">
         <img alt="" src="/assets/logo.png" />
         {"TRANSFORM"}
       </a>
       <div className="pill">
-        <a href="#why">{"Why Transform"}</a>
-        <a href="#formula">{"Formula"}</a>
-        <a href="#philosophy">{"Philosophy"}</a>
-        <a href="#athletes">{"Athletes"}</a>
-        <a href="#faq">{"FAQ"}</a>
+        <a href="/about">{"Why Transform"}</a>
+        <a href="/#formula">{"Formula"}</a>
+        <a href="/#philosophy">{"Philosophy"}</a>
+        <a href="/#athletes">{"Athletes"}</a>
+        <a href="/faq">{"FAQ"}</a>
+        <a href="/contact">{"Contact"}</a>
       </div>
       <div className="right">
-        <a className="btn w" href="#buy">{"Buy Transform"}</a>
+        <NavAuth className="navauth" />
+        <a className="btn w" href="/#buy">{"Buy Transform"}</a>
         <button className="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
           <span />
           <span />
@@ -24,12 +28,14 @@ export default function Nav() {
       </div>
     </nav>
     <div id="menu" className="sn" aria-label="Menu">
-      <a href="#why">{"Why Transform"}</a>
-      <a href="#formula">{"Formula"}</a>
-      <a href="#philosophy">{"Philosophy"}</a>
-      <a href="#athletes">{"Athletes"}</a>
-      <a href="#faq">{"FAQ"}</a>
-      <a className="btn w" href="#buy">{"Buy Transform"}</a>
+      <a href="/about">{"Why Transform"}</a>
+      <a href="/#formula">{"Formula"}</a>
+      <a href="/#philosophy">{"Philosophy"}</a>
+      <a href="/#athletes">{"Athletes"}</a>
+      <a href="/faq">{"FAQ"}</a>
+        <a href="/contact">{"Contact"}</a>
+      <NavAuth className="" />
+      <a className="btn w" href="/#buy">{"Buy Transform"}</a>
     </div>
     </>
   );

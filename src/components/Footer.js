@@ -32,16 +32,17 @@ export default function Footer() {
           <button type="submit">{"Subscribe"}</button>
         </form>
         <nav aria-label="Footer">
-          <a href="#top">{"Home"}</a>
-          <a href="#why">{"Why Transform"}</a>
-          <a href="#formula">{"Formula"}</a>
-          <a href="#athletes">{"Athletes"}</a>
-          <a href="#faq">{"Good to know"}</a>
-          <a href="#buy">{"Buy Transform"}</a>
+          <a href="/">{"Home"}</a>
+          <a href="/about">{"Why Transform"}</a>
+          <a href="/#formula">{"Formula"}</a>
+          <a href="/#athletes">{"Athletes"}</a>
+          <a href="/faq">{"FAQ"}</a>
+          <a href="/contact">{"Contact"}</a>
+          <a href="/#buy">{"Buy Transform"}</a>
         </nav>
         <div className="social">
           <a href="https://www.instagram.com/drink_transform/">{"Instagram"}</a>
-          <a href="https://thetransformperformance.com/contact-us">{"Contact"}</a>
+          <a href="mailto:info@drinktransform.com">{"info@drinktransform.com"}</a>
           <a href="#top" className="up">{"Back to top ↑"}</a>
         </div>
       </div>
@@ -102,9 +103,11 @@ export default function Footer() {
           <span>{"© 2026 Transform Performance Energy"}</span>
           <span>{"Built for athletes. Engineered for peak performance."}</span>
           <span>
-            <a href="#">{"Privacy"}</a>
+            <a href="/privacy">{"Privacy"}</a>
             {" · "}
-            <a href="#">{"Terms"}</a>
+            <a href="/terms">{"Terms"}</a>
+            {" · "}
+            <a href="/refund">{"Refunds"}</a>
           </span>
         </div>
       </div>

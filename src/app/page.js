@@ -1,4 +1,3 @@
-import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
 import Story from '@/components/Story';
 import Why from '@/components/Why';
@@ -12,13 +11,10 @@ import Product from '@/components/Product';
 import Athletes from '@/components/Athletes';
 import AnyhourBanner from '@/components/AnyhourBanner';
 import Faq from '@/components/Faq';
-import Footer from '@/components/Footer';
-import SiteEffects from '@/components/SiteEffects';
 
 export default function Home() {
   return (
     <>
-      <Nav />
       <main id="top">
         <Hero />
         <Story />
@@ -33,9 +29,7 @@ export default function Home() {
         <Athletes />
         <AnyhourBanner />
         <Faq />
-        <Footer />
       </main>
-      <SiteEffects />
     </>
   );
 }

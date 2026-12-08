@@ -1,13 +1,20 @@
 'use client';
 
 import { useEffect } from 'react';
-import { initSite } from '@/lib/site';
+import { usePathname } from 'next/navigation';
+import { initSite, initCommon } from '@/lib/site';
 
 export default function SiteEffects() {
+  const pathname = usePathname();
   useEffect(() => {
-    if (window.__transformInit) return;
-    window.__transformInit = true;
-    initSite();
-  }, []);
+    const key = pathname === '/' ? 'home' : 'inner';
+    if (window.__transformInit === key) return;
+    window.__transformInit = key;
+    try {
+      if (key === 'home') initSite(); else initCommon();
+    } catch (e) {
+      console.error('site init', e);
+    }
+  }, [pathname]);
   return null;
 }

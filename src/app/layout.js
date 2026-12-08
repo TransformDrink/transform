@@ -1,15 +1,16 @@
 import './globals.css';
+import './pages.css';
+import Nav from '@/components/Nav';
+import Footer from '@/components/Footer';
+import SiteEffects from '@/components/SiteEffects';
 
 export const metadata = {
-  title: 'Transform Performance Energy | Citrus Blue',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drinktransform.com'),
+  title: { default: 'Transform Performance Energy | Citrus Blue', template: '%s' },
   description: 'Performance energy made for athletes who train with intent. 330 ml, zero sugar.',
 };
 
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-};
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }) {
   return (
@@ -24,7 +25,12 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <Nav />
+        {children}
+        <Footer />
+        <SiteEffects />
+      </body>
     </html>
   );
 }

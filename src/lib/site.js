@@ -127,3 +127,29 @@ document.getElementById('aprev').addEventListener('click', () => track.scrollBy(
 
 (()=>{const t=document.getElementById('ftime');if(!t)return;const f=()=>{t.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date());};f();setInterval(f,30000);})();
 }
+
+/** Inner pages: menu, nav tone over the page hero, scroll bar, footer clock. No can/story/formula. */
+export function initCommon() {
+  const nav = document.querySelector('nav.top.sn');
+  const bar = document.getElementById('bar');
+  const burger = document.querySelector('.burger'), menu = document.getElementById('menu');
+  const setMenu = (o) => { document.body.classList.toggle('menu-open', o); menu.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
+  if (burger && menu) {
+    burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  }
+  const darkSecs = () => [...document.querySelectorAll('.phero, .auth, #site-footer')];
+  const tone = () => {
+    const y = scrollY + 40; let light = false;
+    darkSecs().forEach((s) => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) light = true; });
+    nav.classList.toggle('light', light);
+    nav.classList.toggle('solid', scrollY > 40);
+    if (bar) bar.style.transform = `scaleX(${Math.min(Math.max(scrollY / (document.documentElement.scrollHeight - innerHeight), 0), 1)})`;
+  };
+  addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
+  const t = document.getElementById('ftime');
+  if (t) { const f = () => { t.textContent = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date()); }; f(); setInterval(f, 30000); }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('footer, .rv').forEach((el) => io.observe(el));
+  document.querySelectorAll('.rv').forEach((h) => { if (!h.querySelector('.ln')) { h.innerHTML = '<span class="ln"><em>' + h.textContent.trim() + '</em></span>'; } });
+}
