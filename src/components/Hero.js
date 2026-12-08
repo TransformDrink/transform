@@ -2,7 +2,15 @@ export default function Hero() {
   return (
     <section id="hero">
       <div className="heroph" aria-hidden="true">
-        <img src="/assets/ban-night.webp" alt="" />
+        <video
+          src="/video/hero.mp4"
+          poster="/video/hero-poster.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        />
       </div>
       <div className="wrap">
         <div className="grid">
