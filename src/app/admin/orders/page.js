@@ -37,7 +37,7 @@ export default async function Orders({ searchParams }) {
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
-              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th className="num">Total</th><th>Payment</th><th>Status</th><th className="act">Update</th></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Ship to</th><th className="num">Total</th><th>Payment</th><th>Status</th><th className="act">Update</th></tr></thead>
               <tbody>
                 {rows.map((o) => (
                   <tr key={o.id}>
@@ -50,6 +50,16 @@ export default async function Orders({ searchParams }) {
                           <div key={k}>{i.qty}× {i.name}{i.mode === 'subscribe' && <span className="muted"> · subscription</span>}</div>
                         )) : '—'}
                       </div>
+                    </td>
+                    <td>
+                      {o.shipping_address?.line ? (
+                        <div className="ship">
+                          <b>{o.shipping_address.name}</b>
+                          <span>{o.shipping_address.line}</span>
+                          <span>{o.shipping_address.city} {o.shipping_address.pincode}</span>
+                          {o.shipping_address.phone && <span className="muted">+91 {o.shipping_address.phone}</span>}
+                        </div>
+                      ) : <span className="muted">No address</span>}
                     </td>
                     <td className="num"><b>{inr(o.total_inr)}</b></td>
                     <td>{o.payment_ref ? <span className="id">{o.payment_ref}</span> : <span className="muted">—</span>}</td>

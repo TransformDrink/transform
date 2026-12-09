@@ -206,3 +206,20 @@ nav.top.sn .navauth:hover{opacity:1}
 @media (max-width:640px){#buy .modes{grid-template-columns:1fr}}
 .paid-banner{max-width:var(--max);margin:0 auto 20px;background:#e5f5ea;color:#176b3a;border:1px solid #bfe4cb;border-radius:8px;padding:14px 18px;font-size:15px}
 .prod-row{grid-template-columns:1.6fr 1fr .6fr .8fr .8fr .9fr .9fr 1.2fr .5fr auto auto}
+
+/* checkout: delivery details step */
+#buy .addr{display:grid;gap:12px}
+#buy .addr .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#buy .addr label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:500;color:var(--muted)}
+#buy .addr input{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--hair);border-radius:6px;padding:11px 12px;width:100%;transition:border-color .2s,box-shadow .2s}
+#buy .addr input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+#buy .addr label.bad input{border-color:#b4231f}
+#buy .addr label small{font-weight:400;font-size:12px;color:#b4231f;line-height:1.4}
+#buy .addr .to{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);font-size:14px;line-height:1.5}
+#buy .addr .to b{display:block;font-weight:500;color:var(--ink)}
+#buy .addr .to .muted{color:var(--muted)}
+#buy .addr .to button{background:none;border:0;padding:0;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+#buy .addr .to button:hover{text-decoration:underline}
+#buy .order .back{background:none;border:0;padding:0;color:var(--muted);font-size:13px;cursor:pointer;justify-self:start;text-align:left}
+#buy .order .back:hover{color:var(--ink)}
+@media(max-width:560px){#buy .addr .row2{grid-template-columns:1fr}}

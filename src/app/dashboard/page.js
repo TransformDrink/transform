@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { signOut } from '@/app/auth/actions';
@@ -5,6 +6,7 @@ import { inr, date, short } from '@/lib/format';
 import ProfileForm from './ProfileForm';
 import { setSubscriptionStatus, skipNextDelivery, setSubscriptionInterval } from './actions';
 import { INTERVAL_LABEL } from '@/lib/pricing';
+import { formatAddress } from '@/lib/address';
 
 export const metadata = { title: 'Your account | Transform' };
 
@@ -21,6 +23,7 @@ export default async function Dashboard({ searchParams }) {
   ]);
 
   const firstName = (profile?.full_name || '').split(' ')[0];
+  const paidOrder = paid ? (orders || []).find((o) => o.id === paid) : null;
 
   return (
     <section className="dash">
@@ -33,21 +36,27 @@ export default async function Dashboard({ searchParams }) {
         <form action={signOut}><button className="btn ghost-dark" type="submit">Sign out</button></form>
       </header>
 
-      {paid && <div className="paid-banner">Payment received — order #{short(paid)} is confirmed. We'll email you when it ships.</div>}
+      {paid && (
+        <div className="paid-banner">
+          Payment received — order #{short(paid)} is confirmed.
+          {paidOrder?.shipping_address?.line ? <> Delivering to {paidOrder.shipping_address.name}, {formatAddress(paidOrder.shipping_address)}.</> : null} We&apos;ll email you when it ships.
+        </div>
+      )}
       <div className="dash-grid">
         <article className="card">
           <h2>Orders</h2>
           {!orders?.length ? (
-            <p className="muted">No orders yet. <a href="/#buy">Shop packs →</a></p>
+            <p className="muted">No orders yet. <Link href="/#buy">Shop packs →</Link></p>
           ) : (
             <table className="tbl">
-              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Deliver to</th><th>Total</th><th>Status</th></tr></thead>
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td>#{short(o.id)}</td>
                     <td>{date(o.created_at)}</td>
                     <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}${i.mode === 'subscribe' ? ' (subscription)' : ''}`).join(', ') || '—'}</td>
+                    <td className="muted">{o.shipping_address?.line ? formatAddress(o.shipping_address) : '—'}</td>
                     <td>{inr(o.total_inr)}</td>
                     <td><span className={`pill-tag ${o.status}`}>{STATUS[o.status] || o.status}</span></td>
                   </tr>
@@ -60,7 +69,7 @@ export default async function Dashboard({ searchParams }) {
         <article className="card">
           <h2>Subscription</h2>
           {!subs?.length ? (
-            <p className="muted">No active subscription. Monthly packs are coming soon — you'll be able to start one here.</p>
+            <p className="muted">No active subscription. Monthly packs are coming soon — you&apos;ll be able to start one here.</p>
           ) : subs.map((s) => {
             const charge = Number(s.price_inr ?? s.products?.sub_price_inr ?? 0) * (s.qty || 1);
             const canChange = (s.products?.sub_intervals || []).length > 1;
