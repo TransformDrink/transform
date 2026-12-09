@@ -1,48 +1,72 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { inr, date, short } from '@/lib/format';
 import { setOrderStatus } from '../actions';
+import { Who, Empty, Head, tally } from '../ui';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 
 export default async function Orders({ searchParams }) {
   const { status = 'all' } = await searchParams;
   const db = createAdminClient();
-  let q = db.from('orders').select('*, profiles(full_name, email, phone)').order('created_at', { ascending: false });
-  if (status !== 'all') q = q.eq('status', status);
-  const { data: rows } = await q;
+  const [{ data: rows }, { data: statuses }] = await Promise.all([
+    (() => {
+      let q = db.from('orders').select('*, profiles(full_name, email, phone)').order('created_at', { ascending: false });
+      if (status !== 'all') q = q.eq('status', status);
+      return q;
+    })(),
+    db.from('orders').select('status'),
+  ]);
+  const counts = tally(statuses, 'status', FLOW);
+  const totalAll = (statuses || []).length;
 
   return (
-    <article className="card">
-      <div className="card-head">
-        <h2>Orders</h2>
-        <nav className="filters">
-          {['all', ...FLOW].map((s) => <a key={s} href={`?status=${s}`} className={status === s ? 'on' : ''}>{s}</a>)}
-        </nav>
-      </div>
-      {!rows?.length ? <p className="muted">No orders yet. Orders will appear here once checkout is live.</p> : (
-        <table className="tbl">
-          <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th /></tr></thead>
-          <tbody>
-            {rows.map((o) => (
-              <tr key={o.id}>
-                <td>#{short(o.id)}</td>
-                <td>{o.profiles?.full_name || '—'}<div className="muted">{o.profiles?.email}{o.profiles?.phone && <> · {o.profiles.phone}</>}</div></td>
-                <td>{date(o.created_at)}</td>
-                <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}${i.mode === 'subscribe' ? ' (subscription)' : ''}`).join(', ') || '—'}</td>
-                <td>{inr(o.total_inr)}</td>
-                <td className="muted">{o.payment_ref || '—'}</td>
-                <td><span className={`pill-tag ${o.status}`}>{o.status}</span></td>
-                <td>
-                  <form action={async (fd) => { 'use server'; await setOrderStatus(o.id, fd.get('status')); }} className="inline">
-                    <select name="status" defaultValue={o.status}>{FLOW.map((s) => <option key={s}>{s}</option>)}</select>
-                    <button className="btn sm ghost-dark">Update</button>
-                  </form>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </article>
+    <>
+      <Head title="Orders">Every checkout, newest first. Move an order along the pipeline as you pack and ship it.</Head>
+      <article className="card">
+        <div className="card-head">
+          <h2>{status === 'all' ? 'All orders' : status}</h2>
+          <nav className="filters" aria-label="Filter by status">
+            <a href="?status=all" className={status === 'all' ? 'on' : ''}>All <i>{totalAll}</i></a>
+            {FLOW.map((s) => <a key={s} href={`?status=${s}`} className={status === s ? 'on' : ''}>{s} <i>{counts[s]}</i></a>)}
+          </nav>
+        </div>
+        {!rows?.length ? (
+          <Empty title={status === 'all' ? 'No orders yet' : `No ${status} orders`}>
+            {status === 'all' ? 'Orders appear here as soon as a customer completes checkout.' : 'Try another status filter.'}
+          </Empty>
+        ) : (
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th className="num">Total</th><th>Payment</th><th>Status</th><th className="act">Update</th></tr></thead>
+              <tbody>
+                {rows.map((o) => (
+                  <tr key={o.id}>
+                    <td><span className="id">#{short(o.id)}</span></td>
+                    <td><Who name={o.profiles?.full_name} email={o.profiles?.email} sub={[o.profiles?.email, o.profiles?.phone].filter(Boolean).join(' · ')} /></td>
+                    <td className="muted">{date(o.created_at)}</td>
+                    <td>
+                      <div className="items">
+                        {(o.items || []).length ? (o.items || []).map((i, k) => (
+                          <div key={k}>{i.qty}× {i.name}{i.mode === 'subscribe' && <span className="muted"> · subscription</span>}</div>
+                        )) : '—'}
+                      </div>
+                    </td>
+                    <td className="num"><b>{inr(o.total_inr)}</b></td>
+                    <td>{o.payment_ref ? <span className="id">{o.payment_ref}</span> : <span className="muted">—</span>}</td>
+                    <td><span className={`pill-tag ${o.status}`}>{o.status}</span></td>
+                    <td className="act">
+                      <form action={async (fd) => { 'use server'; await setOrderStatus(o.id, fd.get('status')); }} className="inline">
+                        <select name="status" defaultValue={o.status} aria-label="New status">{FLOW.map((s) => <option key={s}>{s}</option>)}</select>
+                        <button className="btn sm ghost-dark">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </article>
+    </>
   );
 }

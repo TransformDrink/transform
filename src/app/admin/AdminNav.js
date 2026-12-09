@@ -3,21 +3,37 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+const I = {
+  overview: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></svg>,
+  orders: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 5h10l-1 8H4L3 5z" /><path d="M6 5V4a2 2 0 0 1 4 0v1" /></svg>,
+  users: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="5.5" r="2.5" /><path d="M3 13.5c.6-2.6 2.4-4 5-4s4.4 1.4 5 4" /></svg>,
+  products: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 2h6l1 3v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5l1-3z" /><path d="M4 5h8" /></svg>,
+  messages: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2v-7z" /></svg>,
+};
+
 const links = [
-  ['/admin', 'Overview'],
-  ['/admin/messages', 'Messages'],
-  ['/admin/orders', 'Orders'],
-  ['/admin/users', 'Users'],
-  ['/admin/products', 'Products'],
+  ['/admin', 'Overview', 'overview'],
+  ['/admin/orders', 'Orders', 'orders', 'pending'],
+  ['/admin/messages', 'Messages', 'messages', 'messages'],
+  ['/admin/users', 'Users', 'users'],
+  ['/admin/products', 'Products', 'products'],
 ];
 
-export default function AdminNav() {
+export default function AdminNav({ counts = {} }) {
   const p = usePathname();
   return (
-    <nav className="tabs" aria-label="Admin sections">
-      {links.map(([href, label]) => (
-        <Link key={href} href={href} className={p === href ? 'on' : ''}>{label}</Link>
-      ))}
+    <nav className="adm-nav" aria-label="Admin sections">
+      {links.map(([href, label, icon, countKey]) => {
+        const n = countKey ? counts[countKey] : 0;
+        const on = href === '/admin' ? p === href : p.startsWith(href);
+        return (
+          <Link key={href} href={href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
+            {I[icon]}
+            {label}
+            {n > 0 && <span className="n" title={countKey === 'pending' ? `${n} pending` : `${n} new`}>{n}</span>}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
