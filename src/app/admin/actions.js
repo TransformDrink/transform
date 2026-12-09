@@ -36,7 +36,10 @@ export async function saveProduct(formData) {
     variant: formData.get('variant')?.toString().trim() || 'Citrus Blue',
     pack_size: Number(formData.get('pack_size') || 1),
     price_inr: formData.get('price_inr') ? Number(formData.get('price_inr')) : null,
-    compare_at_inr: formData.get('compare_at_inr') ? Number(formData.get('compare_at_inr')) : null,
+    mrp_inr: formData.get('mrp_inr') ? Number(formData.get('mrp_inr')) : null,
+    sub_price_inr: formData.get('sub_price_inr') ? Number(formData.get('sub_price_inr')) : null,
+    sub_intervals: String(formData.get('sub_intervals') || '').split(',').map((x) => parseInt(x, 10)).filter((n) => n > 0),
+    badge: formData.get('badge')?.toString().trim() || null,
     active: formData.get('active') === 'on',
     sort: Number(formData.get('sort') || 0),
   };

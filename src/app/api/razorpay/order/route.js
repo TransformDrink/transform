@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { razorpay } from '@/lib/razorpay/server';
+import { quote } from '@/lib/pricing';
 
 export const runtime = 'nodejs';
 
@@ -17,15 +18,18 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
   const qty = Math.min(Math.max(parseInt(body.qty, 10) || 1, 1), 20);
-  const subscribe = Boolean(body.subscribe);
+  const subscribe = body.mode === 'subscribe' || Boolean(body.subscribe);
+  const intervalDays = parseInt(body.interval_days, 10) || 30;
 
   const { data: product } = await supabase.from('products').select('*').eq('id', body.product_id).eq('active', true).single();
   if (!product) return NextResponse.json({ error: 'Pack not found.' }, { status: 400 });
-  if (product.price_inr == null) return NextResponse.json({ error: 'This pack is not priced yet.' }, { status: 400 });
+  if (subscribe && (product.sub_price_inr == null || !(product.sub_intervals || []).includes(intervalDays))) {
+    return NextResponse.json({ error: 'Subscription is not available for this pack.' }, { status: 400 });
+  }
+  const q = quote(product, { mode: subscribe ? 'subscribe' : 'once', qty });
+  if (!q) return NextResponse.json({ error: 'This pack is not priced yet.' }, { status: 400 });
 
-  const subtotal = Number(product.price_inr) * qty;
-  const shipping = 0;
-  const total = subtotal + shipping;
+  const subtotal = q.subtotal, shipping = q.shipping, total = q.total;
   const amountPaise = Math.round(total * 100);
   if (amountPaise < 100) return NextResponse.json({ error: 'Amount must be at least ₹1.' }, { status: 400 });
 
@@ -34,12 +38,12 @@ export async function POST(request) {
   const { data: order, error: dbErr } = await supabase.from('orders').insert({
     user_id: user.id,
     status: 'pending',
-    items: [{ product_id: product.id, name: `${product.name} · ${product.variant}`, pack_size: product.pack_size, qty, price_inr: product.price_inr }],
+    items: [{ product_id: product.id, name: `${product.name} · ${product.variant}`, pack_size: product.pack_size, qty, price_inr: q.price, mrp_inr: q.mrp, mode: q.mode }],
     subtotal_inr: subtotal,
     shipping_inr: shipping,
     total_inr: total,
     shipping_address: profile ? { name: profile.full_name, phone: profile.phone, line: profile.address_line, city: profile.city, pincode: profile.pincode } : null,
-    notes: subscribe ? 'subscribe' : null,
+    notes: subscribe ? JSON.stringify({ subscribe: true, interval_days: intervalDays, price_inr: q.price, qty }) : null,
   }).select('id').single();
   if (dbErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
 
@@ -49,7 +53,7 @@ export async function POST(request) {
       amount: amountPaise,
       currency: 'INR',
       receipt: order.id,
-      notes: { order_id: order.id, user_id: user.id, product: product.name, qty: String(qty), subscribe: String(subscribe) },
+      notes: { order_id: order.id, user_id: user.id, product: product.name, qty: String(qty), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : '') },
     });
   } catch (e) {
     const status = e?.statusCode === 401 ? 401 : 500;
@@ -64,6 +68,6 @@ export async function POST(request) {
     currency: rzpOrder.currency,
     key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID,
     prefill: { name: profile?.full_name || '', email: user.email || '', contact: profile?.phone || '' },
-    description: `${product.name} (${product.pack_size} cans) × ${qty}`,
+    description: `${product.name} (${product.pack_size} cans) × ${qty}${subscribe ? ' · subscription, first delivery' : ''}`,
   });
 }

@@ -31,10 +31,17 @@ export async function POST(request) {
 
   if (order.status === 'pending') {
     await db.from('orders').update({ status: 'paid', payment_ref: razorpay_payment_id }).eq('id', order.id);
-    if (order.notes === 'subscribe') {
+    let sub = null;
+    try { sub = order.notes ? JSON.parse(order.notes) : null; } catch { sub = null; }
+    if (sub?.subscribe) {
       const item = order.items?.[0];
-      const next = new Date(); next.setDate(next.getDate() + 28);
-      await db.from('subscriptions').insert({ user_id: user.id, product_id: item?.product_id || null, status: 'active', interval_days: 28, next_delivery: next.toISOString().slice(0, 10) });
+      const interval = Number(sub.interval_days) || 30;
+      const next = new Date(); next.setDate(next.getDate() + interval);
+      await db.from('subscriptions').insert({
+        user_id: user.id, product_id: item?.product_id || null, status: 'active',
+        interval_days: interval, next_delivery: next.toISOString().slice(0, 10),
+        price_inr: sub.price_inr ?? null, qty: sub.qty || 1,
+      });
     }
   }
 

@@ -26,3 +26,25 @@ export async function setSubscriptionStatus(id, status) {
   await supabase.from('subscriptions').update({ status }).eq('id', id).eq('user_id', user.id);
   revalidatePath('/dashboard');
 }
+
+export async function skipNextDelivery(id) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data: s } = await supabase.from('subscriptions').select('interval_days, next_delivery').eq('id', id).eq('user_id', user.id).single();
+  if (!s) return;
+  const d = new Date(s.next_delivery || Date.now());
+  d.setDate(d.getDate() + (s.interval_days || 30));
+  await supabase.from('subscriptions').update({ next_delivery: d.toISOString().slice(0, 10) }).eq('id', id).eq('user_id', user.id);
+  revalidatePath('/dashboard');
+}
+
+export async function setSubscriptionInterval(id, formData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const days = parseInt(formData.get('interval_days'), 10);
+  if (![14, 30].includes(days)) return;
+  await supabase.from('subscriptions').update({ interval_days: days }).eq('id', id).eq('user_id', user.id);
+  revalidatePath('/dashboard');
+}

@@ -28,7 +28,7 @@ export default async function Orders({ searchParams }) {
                 <td>#{short(o.id)}</td>
                 <td>{o.profiles?.full_name || '—'}<div className="muted">{o.profiles?.email}{o.profiles?.phone && <> · {o.profiles.phone}</>}</div></td>
                 <td>{date(o.created_at)}</td>
-                <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}`).join(', ') || '—'}</td>
+                <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}${i.mode === 'subscribe' ? ' (subscription)' : ''}`).join(', ') || '—'}</td>
                 <td>{inr(o.total_inr)}</td>
                 <td className="muted">{o.payment_ref || '—'}</td>
                 <td><span className={`pill-tag ${o.status}`}>{o.status}</span></td>

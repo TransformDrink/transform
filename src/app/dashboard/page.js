@@ -3,19 +3,21 @@ import { getSession } from '@/lib/supabase/server';
 import { signOut } from '@/app/auth/actions';
 import { inr, date, short } from '@/lib/format';
 import ProfileForm from './ProfileForm';
-import { setSubscriptionStatus } from './actions';
+import { setSubscriptionStatus, skipNextDelivery, setSubscriptionInterval } from './actions';
+import { INTERVAL_LABEL } from '@/lib/pricing';
 
 export const metadata = { title: 'Your account | Transform' };
 
 const STATUS = { pending: 'Pending', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }) {
+  const { paid } = await searchParams;
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/signin?next=/dashboard');
 
   const [{ data: orders }, { data: subs }] = await Promise.all([
     supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
-    supabase.from('subscriptions').select('*, products(name, pack_size, price_inr)').eq('user_id', user.id).order('created_at', { ascending: false }),
+    supabase.from('subscriptions').select('*, products(name, pack_size, price_inr, sub_price_inr, sub_intervals)').eq('user_id', user.id).order('created_at', { ascending: false }),
   ]);
 
   const firstName = (profile?.full_name || '').split(' ')[0];
@@ -31,6 +33,7 @@ export default async function Dashboard() {
         <form action={signOut}><button className="btn ghost-dark" type="submit">Sign out</button></form>
       </header>
 
+      {paid && <div className="paid-banner">Payment received — order #{short(paid)} is confirmed. We'll email you when it ships.</div>}
       <div className="dash-grid">
         <article className="card">
           <h2>Orders</h2>
@@ -44,7 +47,7 @@ export default async function Dashboard() {
                   <tr key={o.id}>
                     <td>#{short(o.id)}</td>
                     <td>{date(o.created_at)}</td>
-                    <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}`).join(', ') || '—'}</td>
+                    <td>{(o.items || []).map((i) => `${i.qty}× ${i.name}${i.mode === 'subscribe' ? ' (subscription)' : ''}`).join(', ') || '—'}</td>
                     <td>{inr(o.total_inr)}</td>
                     <td><span className={`pill-tag ${o.status}`}>{STATUS[o.status] || o.status}</span></td>
                   </tr>
@@ -58,19 +61,37 @@ export default async function Dashboard() {
           <h2>Subscription</h2>
           {!subs?.length ? (
             <p className="muted">No active subscription. Monthly packs are coming soon — you'll be able to start one here.</p>
-          ) : subs.map((s) => (
+          ) : subs.map((s) => {
+            const charge = Number(s.price_inr ?? s.products?.sub_price_inr ?? 0) * (s.qty || 1);
+            const canChange = (s.products?.sub_intervals || []).length > 1;
+            return (
             <div key={s.id} className="sub-row">
               <div>
-                <b>{s.products?.name || 'Pack'} · {s.products?.pack_size} cans</b>
-                <div className="muted">Every {s.interval_days} days · next delivery {date(s.next_delivery)} · <span className={`pill-tag ${s.status}`}>{s.status}</span></div>
+                <b>{s.products?.name || 'Pack'} · {s.products?.pack_size} cans{(s.qty || 1) > 1 ? ` × ${s.qty}` : ''}</b>
+                <div className="muted">
+                  {INTERVAL_LABEL[s.interval_days] || `Every ${s.interval_days} days`} · <span className={`pill-tag ${s.status}`}>{s.status}</span>
+                </div>
+                {s.status !== 'cancelled' && (
+                  <div className="muted">Next delivery <b>{date(s.next_delivery)}</b> · charge <b>{inr(charge)}</b>{s.status === 'active' ? ' · reminder emailed 3 days before' : ' · paused, nothing will be charged'}</div>
+                )}
               </div>
               <div className="actions">
+                {s.status === 'active' && <form action={skipNextDelivery.bind(null, s.id)}><button className="btn sm ghost-dark">Skip next</button></form>}
+                {canChange && s.status !== 'cancelled' && (
+                  <form action={setSubscriptionInterval.bind(null, s.id)} className="inline">
+                    <select name="interval_days" defaultValue={s.interval_days}>
+                      {s.products.sub_intervals.map((d) => <option key={d} value={d}>{INTERVAL_LABEL[d] || `Every ${d} days`}</option>)}
+                    </select>
+                    <button className="btn sm ghost-dark">Change</button>
+                  </form>
+                )}
                 {s.status === 'active' && <form action={setSubscriptionStatus.bind(null, s.id, 'paused')}><button className="btn sm ghost-dark">Pause</button></form>}
                 {s.status === 'paused' && <form action={setSubscriptionStatus.bind(null, s.id, 'active')}><button className="btn sm">Resume</button></form>}
                 {s.status !== 'cancelled' && <form action={setSubscriptionStatus.bind(null, s.id, 'cancelled')}><button className="btn sm ghost-dark">Cancel</button></form>}
               </div>
             </div>
-          ))}
+            );
+          })}
         </article>
 
         <article className="card">
