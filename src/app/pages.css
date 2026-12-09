@@ -116,9 +116,9 @@ nav.top.sn .navauth:hover{opacity:1}
 .card-head h2{margin:0}
 
 
-.tabs{display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:1px solid var(--hair);border-radius:999px;padding:4px}
-.tabs a{padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:var(--ink)}
-.tabs a.on{background:var(--ink);color:#fff}
+
+
+
 .filters{display:flex;gap:4px;flex-wrap:wrap}
 .filters a{padding:6px 12px;border-radius:999px;font-size:13px;text-decoration:none;color:var(--muted);border:1px solid transparent;text-transform:capitalize}
 .filters a.on{border-color:var(--hair);color:var(--ink);background:var(--surface)}
