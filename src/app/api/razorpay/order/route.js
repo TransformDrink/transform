@@ -53,6 +53,7 @@ export async function POST(request) {
       amount: amountPaise,
       currency: 'INR',
       receipt: order.id,
+      payment_capture: 1,
       notes: { order_id: order.id, user_id: user.id, product: product.name, qty: String(qty), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : '') },
     });
   } catch (e) {
