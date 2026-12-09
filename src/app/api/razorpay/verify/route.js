@@ -1,0 +1,42 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyPaymentSignature } from '@/lib/razorpay/server';
+
+export const runtime = 'nodejs';
+
+/**
+ * POST /api/razorpay/verify
+ * body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
+ */
+export async function POST(request) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+
+  let body;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body || {};
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return NextResponse.json({ error: 'Missing payment fields.' }, { status: 400 });
+  }
+
+  if (!verifyPaymentSignature({ order_id: razorpay_order_id, payment_id: razorpay_payment_id, signature: razorpay_signature })) {
+    return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 });
+  }
+
+  const db = createAdminClient();
+  const { data: order } = await db.from('orders').select('id, user_id, status, items, notes').eq('razorpay_order_id', razorpay_order_id).single();
+  if (!order || order.user_id !== user.id) return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
+
+  if (order.status === 'pending') {
+    await db.from('orders').update({ status: 'paid', payment_ref: razorpay_payment_id }).eq('id', order.id);
+    if (order.notes === 'subscribe') {
+      const item = order.items?.[0];
+      const next = new Date(); next.setDate(next.getDate() + 28);
+      await db.from('subscriptions').insert({ user_id: user.id, product_id: item?.product_id || null, status: 'active', interval_days: 28, next_delivery: next.toISOString().slice(0, 10) });
+    }
+  }
+
+  return NextResponse.json({ success: true, order_id: order.id });
+}

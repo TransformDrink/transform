@@ -1,4 +1,6 @@
-export default function Story() {
+import OrderPanel from './OrderPanel';
+
+export default function Story({ products = [] }) {
   return (
     <div id="story">
       <div id="canstage" aria-hidden="true">
@@ -71,52 +73,7 @@ export default function Story() {
                 </div>
               </div>
             </div>
-            <form className="order" id="packform" noValidate aria-label="Order Transform">
-              <p className="k">{"Performance energy · Citrus Blue"}</p>
-              <h2 className="rv">{"Choose your pack"}</h2>
-              <p className="lead">{"Citrus Blue, 330 ml, zero sugar. Pick a pack size for your training routine."}</p>
-              <fieldset className="packs">
-                <legend>{"Pack size"}</legend>
-                <label>
-                  <input type="radio" name="pack" value="12" />
-                  <span>
-                    <b>{"12"}</b>
-                    <i>{"cans"}</i>
-                  </span>
-                </label>
-                {' '}
-                <label>
-                  <input type="radio" name="pack" value="24" defaultChecked />
-                  <span>
-                    <b>{"24"}</b>
-                    <i>{"cans"}</i>
-                  </span>
-                </label>
-                {' '}
-                <label>
-                  <input type="radio" name="pack" value="36" />
-                  <span>
-                    <b>{"36"}</b>
-                    <i>{"cans"}</i>
-                  </span>
-                </label>
-              </fieldset>
-              <div className="price">
-                <span>{"Price per pack"}</span>
-                <b>{"To be confirmed"}</b>
-                <small>{"Final prices and checkout will be added when delivery and payment are ready."}</small>
-              </div>
-              <label className="subs">
-                <span className="t">
-                  <b>{"Subscribe and save"}</b>
-                  <i>{"Delivered every 4 weeks. Pause or cancel any time before checkout."}</i>
-                </span>
-                <input type="checkbox" name="subscribe" role="switch" />
-                <span className="sw" />
-              </label>
-              {' '}
-              <button type="submit" className="btn lg">{"Buy now"}</button>
-            </form>
+            <OrderPanel products={products} />
           </div>
         </div>
       </section>

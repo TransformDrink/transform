@@ -98,7 +98,7 @@ document.getElementById('hero').classList.add('on');
 requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('ready'); document.querySelector('#hero h1').classList.add('in'); }));
 
 /* order panel (front-end only) */
-document.getElementById('packform').addEventListener('submit', e => { e.preventDefault(); const b = e.target.querySelector('button[type=submit]'); b.textContent = 'Checkout opens here'; setTimeout(() => b.textContent = 'Buy Transform', 1800); });
+// checkout is handled by the OrderPanel React component
 (document.getElementById('pincheck')||{addEventListener(){}}).addEventListener('click', () => {
   const v = document.getElementById('pin').value.trim(), m = document.getElementById('pinmsg');
   if (!/^\d{6}$/.test(v)) { m.textContent = 'Enter a 6-digit PIN code.'; return; }
