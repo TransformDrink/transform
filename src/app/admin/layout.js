@@ -12,12 +12,12 @@ export const metadata = {
 };
 
 /**
- * Admin HQ shell. Lives at /hq, is never linked from the public site, and renders
+ * Admin HQ shell. Lives at /admin, is never linked from the public site, and renders
  * without the storefront nav/footer. Non-admins are bounced to their account.
  */
 export default async function HqLayout({ children }) {
   const { user, profile } = await getSession();
-  if (!user) redirect('/signin?next=/hq');
+  if (!user) redirect('/signin?next=/admin');
   if (profile?.role !== 'admin') redirect('/dashboard');
 
   const db = createAdminClient();
@@ -29,7 +29,7 @@ export default async function HqLayout({ children }) {
   return (
     <div className="hq">
       <header className="hq-top">
-        <Link href="/hq" className="hq-brand">
+        <Link href="/admin" className="hq-brand">
           <img src="/assets/logo.png" alt="" width="26" height="26" />
           <b>Transform</b><span>HQ</span>
         </Link>

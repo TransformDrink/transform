@@ -11,7 +11,7 @@ export const viewport = { width: 'device-width', initialScale: 1, viewportFit: '
 
 /**
  * Root layout: fonts and global styles only. The public site chrome (nav, footer,
- * scroll effects) lives in app/(site)/layout.js; the admin HQ at /hq has its own shell.
+ * scroll effects) lives in app/(site)/layout.js; the admin HQ at /admin has its own shell.
  */
 export default function RootLayout({ children }) {
   return (
