@@ -16,6 +16,10 @@ function ProductForm({ p }) {
       <label>Intervals (days)<input name="sub_intervals" defaultValue={(p?.sub_intervals || []).join(',')} placeholder="14,30" /></label>
       <label className="wide">Badge<input name="badge" defaultValue={p?.badge || ''} placeholder="Best value per can" /></label>
       <label>Sort order<input name="sort" type="number" defaultValue={p?.sort ?? 0} /></label>
+      <label>Parcel weight (kg)<input name="weight_kg" type="number" min="0" step="0.01" defaultValue={p?.weight_kg ?? ''} placeholder="2.3" /></label>
+      <label>Length (cm)<input name="length_cm" type="number" min="0" step="0.1" defaultValue={p?.length_cm ?? ''} placeholder="21" /></label>
+      <label>Width (cm)<input name="width_cm" type="number" min="0" step="0.1" defaultValue={p?.width_cm ?? ''} placeholder="14" /></label>
+      <label>Height (cm)<input name="height_cm" type="number" min="0" step="0.1" defaultValue={p?.height_cm ?? ''} placeholder="14" /></label>
       <div className="save">
         <label className="chk"><input name="active" type="checkbox" defaultChecked={p ? p.active : true} /> Visible on site</label>
         <button className="btn sm">{p ? 'Save changes' : 'Add product'}</button>
@@ -31,7 +35,7 @@ export default async function Products() {
   return (
     <>
       <Head title="Products & pricing">
-        Savings on the site are calculated against MRP (₹120 per can). Leave Subscription ₹ empty to sell a pack one-time only. Intervals: 14 = every 2 weeks, 30 = monthly.
+        Savings on the site are calculated against MRP (₹120 per can). Leave Subscription ₹ empty to sell a pack one-time only. Intervals: 14 = every 2 weeks, 30 = monthly. Parcel weight and box size are sent to iThink Logistics when a shipment is booked.
       </Head>
 
       {(rows || []).map((p) => (

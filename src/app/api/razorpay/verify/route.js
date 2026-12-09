@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyPaymentSignature } from '@/lib/razorpay/server';
+import { shipOrder } from '@/lib/ithink';
 
 export const runtime = 'nodejs';
 
@@ -45,5 +46,9 @@ export async function POST(request) {
     }
   }
 
-  return NextResponse.json({ success: true, order_id: order.id });
+  // Book the courier straight away so the customer gets a tracking link on their dashboard.
+  // Failures are recorded on the order (shipment_error) and can be retried from /admin/orders.
+  const shipment = await shipOrder(db, order.id);
+
+  return NextResponse.json({ success: true, order_id: order.id, tracking_url: shipment.ok ? shipment.tracking_url : null });
 }

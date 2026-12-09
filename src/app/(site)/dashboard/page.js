@@ -39,7 +39,8 @@ export default async function Dashboard({ searchParams }) {
       {paid && (
         <div className="paid-banner">
           Payment received — order #{short(paid)} is confirmed.
-          {paidOrder?.shipping_address?.line ? <> Delivering to {paidOrder.shipping_address.name}, {formatAddress(paidOrder.shipping_address)}.</> : null} We&apos;ll email you when it ships.
+          {paidOrder?.shipping_address?.line ? <> Delivering to {paidOrder.shipping_address.name}, {formatAddress(paidOrder.shipping_address)}.</> : null}
+          {paidOrder?.tracking_url ? <> <a href={paidOrder.tracking_url} target="_blank" rel="noopener">Track your shipment →</a></> : <> Your tracking link will appear below once the courier picks it up.</>}
         </div>
       )}
       <div className="dash-grid">
@@ -49,7 +50,7 @@ export default async function Dashboard({ searchParams }) {
             <p className="muted">No orders yet. <Link href="/#buy">Shop packs →</Link></p>
           ) : (
             <table className="tbl">
-              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Deliver to</th><th>Total</th><th>Status</th></tr></thead>
+              <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Deliver to</th><th>Total</th><th>Status</th><th>Tracking</th></tr></thead>
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
@@ -59,6 +60,11 @@ export default async function Dashboard({ searchParams }) {
                     <td className="muted">{o.shipping_address?.line ? formatAddress(o.shipping_address) : '—'}</td>
                     <td>{inr(o.total_inr)}</td>
                     <td><span className={`pill-tag ${o.status}`}>{STATUS[o.status] || o.status}</span></td>
+                    <td>
+                      {o.tracking_url ? <a href={o.tracking_url} target="_blank" rel="noopener">Track{o.courier ? ` · ${o.courier}` : ''} →</a>
+                        : o.status === 'paid' ? <span className="muted">Preparing shipment</span>
+                        : <span className="muted">—</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

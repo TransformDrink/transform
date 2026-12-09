@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { shipOrder } from '@/lib/ithink';
 
 async function requireAdmin() {
   const { user, profile } = await getSession();
@@ -20,6 +21,13 @@ export async function setOrderStatus(id, status) {
   const db = await requireAdmin();
   await db.from('orders').update({ status }).eq('id', id);
   revalidatePath('/admin/orders');
+}
+
+export async function createShipment(id) {
+  const db = await requireAdmin();
+  await shipOrder(db, id);
+  revalidatePath('/admin/orders');
+  revalidatePath('/admin');
 }
 
 export async function setUserRole(id, role) {
@@ -42,6 +50,10 @@ export async function saveProduct(formData) {
     badge: formData.get('badge')?.toString().trim() || null,
     active: formData.get('active') === 'on',
     sort: Number(formData.get('sort') || 0),
+    weight_kg: formData.get('weight_kg') ? Number(formData.get('weight_kg')) : null,
+    length_cm: formData.get('length_cm') ? Number(formData.get('length_cm')) : null,
+    width_cm: formData.get('width_cm') ? Number(formData.get('width_cm')) : null,
+    height_cm: formData.get('height_cm') ? Number(formData.get('height_cm')) : null,
   };
   if (id) await db.from('products').update(row).eq('id', id);
   else await db.from('products').insert(row);

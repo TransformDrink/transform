@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { inr, date, short } from '@/lib/format';
-import { setOrderStatus } from '../actions';
+import { setOrderStatus, createShipment } from '../actions';
 import { Who, Empty, Head, tally } from '../ui';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
@@ -37,7 +37,7 @@ export default async function Orders({ searchParams }) {
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
-              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Ship to</th><th className="num">Total</th><th>Payment</th><th>Status</th><th className="act">Update</th></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Ship to</th><th className="num">Total</th><th>Payment</th><th>Shipment</th><th>Status</th><th className="act">Update</th></tr></thead>
               <tbody>
                 {rows.map((o) => (
                   <tr key={o.id}>
@@ -63,6 +63,20 @@ export default async function Orders({ searchParams }) {
                     </td>
                     <td className="num"><b>{inr(o.total_inr)}</b></td>
                     <td>{o.payment_ref ? <span className="id">{o.payment_ref}</span> : <span className="muted">—</span>}</td>
+                    <td>
+                      {o.awb ? (
+                        <div className="ship">
+                          <b>{o.courier || 'Courier'}</b>
+                          <span className="id">{o.awb}</span>
+                          {o.tracking_url && <a href={o.tracking_url} target="_blank" rel="noopener">Track ↗</a>}
+                        </div>
+                      ) : o.status === 'pending' ? <span className="muted">—</span> : (
+                        <div className="ship">
+                          {o.shipment_error && <span className="muted" title={o.shipment_error}>Booking failed: {o.shipment_error.slice(0, 60)}{o.shipment_error.length > 60 ? '…' : ''}</span>}
+                          <form action={createShipment.bind(null, o.id)}><button className="btn sm ghost-dark">{o.shipment_error ? 'Retry booking' : 'Book courier'}</button></form>
+                        </div>
+                      )}
+                    </td>
                     <td><span className={`pill-tag ${o.status}`}>{o.status}</span></td>
                     <td className="act">
                       <form action={async (fd) => { 'use server'; await setOrderStatus(o.id, fd.get('status')); }} className="inline">

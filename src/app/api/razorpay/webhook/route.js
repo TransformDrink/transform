@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyWebhookSignature } from '@/lib/razorpay/server';
+import { shipOrder } from '@/lib/ithink';
 
 export const runtime = 'nodejs';
 
@@ -22,6 +23,8 @@ export async function POST(request) {
   const db = createAdminClient();
   if (event.event === 'payment.captured') {
     await db.from('orders').update({ status: 'paid', payment_ref: payment.id }).eq('razorpay_order_id', payment.order_id).eq('status', 'pending');
+    const { data: o } = await db.from('orders').select('id, awb').eq('razorpay_order_id', payment.order_id).maybeSingle();
+    if (o && !o.awb) await shipOrder(db, o.id);
   } else if (event.event === 'payment.failed') {
     await db.from('orders').update({ notes: `payment_failed:${payment.error_code || ''}` }).eq('razorpay_order_id', payment.order_id).eq('status', 'pending');
   }
