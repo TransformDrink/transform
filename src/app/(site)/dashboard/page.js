@@ -31,7 +31,7 @@ export default async function Dashboard({ searchParams }) {
         <div>
           <span className="kick">Your account</span>
           <h1>Hi {firstName || 'there'}</h1>
-          <p className="muted">{user.email}{profile?.role === 'admin' && <> · <a href="/admin">Admin dashboard →</a></>}</p>
+          <p className="muted">{user.email}</p>
         </div>
         <form action={signOut}><button className="btn ghost-dark" type="submit">Sign out</button></form>
       </header>

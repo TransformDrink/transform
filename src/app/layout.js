@@ -1,8 +1,5 @@
 import './globals.css';
 import './pages.css';
-import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
-import SiteEffects from '@/components/SiteEffects';
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drinktransform.com'),
@@ -12,6 +9,10 @@ export const metadata = {
 
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
+/**
+ * Root layout: fonts and global styles only. The public site chrome (nav, footer,
+ * scroll effects) lives in app/(site)/layout.js; the admin HQ at /hq has its own shell.
+ */
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
@@ -25,12 +26,7 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body>
-        <Nav />
-        {children}
-        <Footer />
-        <SiteEffects />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

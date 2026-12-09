@@ -53,7 +53,7 @@ export default async function AdminOverview() {
 
       <div className="adm-grid">
         <article className="card">
-          <div className="card-head"><h2>Recent orders</h2><a className="more" href="/admin/orders" style={{ marginTop: 0 }}>All orders →</a></div>
+          <div className="card-head"><h2>Recent orders</h2><a className="more" href="/hq/orders" style={{ marginTop: 0 }}>All orders →</a></div>
           {!recentOrders.data?.length ? <Empty title="No orders yet">Orders show up here the moment a customer checks out.</Empty> : (
             <div className="tbl-wrap">
               <table className="tbl">
@@ -88,7 +88,7 @@ export default async function AdminOverview() {
           </article>
 
           <article className="card mini">
-            <div className="card-head"><h2>Inbox</h2><a className="more" href="/admin/messages" style={{ marginTop: 0 }}>Open →</a></div>
+            <div className="card-head"><h2>Inbox</h2><a className="more" href="/hq/messages" style={{ marginTop: 0 }}>Open →</a></div>
             {!recentMsgs.data?.length ? <Empty title="Inbox is empty">Contact-form messages land here.</Empty> : recentMsgs.data.map((m) => (
               <div key={m.id} className={`msg ${m.status}`}>
                 <div className="msg-head"><Avatar name={m.name} email={m.email} /><b>{m.name}</b><span className="muted">{date(m.created_at)}</span><span className={`pill-tag ${m.status}`}>{m.status}</span></div>

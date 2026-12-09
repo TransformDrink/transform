@@ -13,19 +13,19 @@ async function requireAdmin() {
 export async function setMessageStatus(id, status) {
   const db = await requireAdmin();
   await db.from('contact_messages').update({ status }).eq('id', id);
-  revalidatePath('/admin/messages');
+  revalidatePath('/hq/messages');
 }
 
 export async function setOrderStatus(id, status) {
   const db = await requireAdmin();
   await db.from('orders').update({ status }).eq('id', id);
-  revalidatePath('/admin/orders');
+  revalidatePath('/hq/orders');
 }
 
 export async function setUserRole(id, role) {
   const db = await requireAdmin();
   await db.from('profiles').update({ role }).eq('id', id);
-  revalidatePath('/admin/users');
+  revalidatePath('/hq/users');
 }
 
 export async function saveProduct(formData) {
@@ -45,12 +45,12 @@ export async function saveProduct(formData) {
   };
   if (id) await db.from('products').update(row).eq('id', id);
   else await db.from('products').insert(row);
-  revalidatePath('/admin/products');
+  revalidatePath('/hq/products');
   revalidatePath('/');
 }
 
 export async function deleteProduct(id) {
   const db = await requireAdmin();
   await db.from('products').delete().eq('id', id);
-  revalidatePath('/admin/products');
+  revalidatePath('/hq/products');
 }

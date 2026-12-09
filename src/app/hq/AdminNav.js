@@ -12,11 +12,11 @@ const I = {
 };
 
 const links = [
-  ['/admin', 'Overview', 'overview'],
-  ['/admin/orders', 'Orders', 'orders', 'pending'],
-  ['/admin/messages', 'Messages', 'messages', 'messages'],
-  ['/admin/users', 'Users', 'users'],
-  ['/admin/products', 'Products', 'products'],
+  ['/hq', 'Overview', 'overview'],
+  ['/hq/orders', 'Orders', 'orders', 'pending'],
+  ['/hq/messages', 'Messages', 'messages', 'messages'],
+  ['/hq/users', 'Users', 'users'],
+  ['/hq/products', 'Products', 'products'],
 ];
 
 export default function AdminNav({ counts = {} }) {
@@ -25,7 +25,7 @@ export default function AdminNav({ counts = {} }) {
     <nav className="adm-nav" aria-label="Admin sections">
       {links.map(([href, label, icon, countKey]) => {
         const n = countKey ? counts[countKey] : 0;
-        const on = href === '/admin' ? p === href : p.startsWith(href);
+        const on = href === '/hq' ? p === href : p.startsWith(href);
         return (
           <Link key={href} href={href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
             {I[icon]}

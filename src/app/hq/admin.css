@@ -1,5 +1,21 @@
+/* ---------- HQ top bar (standalone app chrome, no storefront nav) ---------- */
+.hq { min-height: 100vh; background: var(--surface); }
+.hq-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 58px; padding: 0 var(--gutter); padding-top: env(safe-area-inset-top, 0px); background: var(--ink); color: #fff; }
+.hq-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+.hq-brand img { width: 26px; height: 26px; object-fit: contain; filter: brightness(0) invert(1); }
+.hq-brand b { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; }
+.hq-brand span { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .18em; padding: 3px 7px; border-radius: 4px; background: var(--blue); }
+.hq-right { display: flex; align-items: center; gap: 18px; font-size: 13.5px; }
+.hq-me { color: rgba(255, 255, 255, .6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
+.hq-right a { color: #fff; text-decoration: none; opacity: .85; }
+.hq-right a:hover { opacity: 1; text-decoration: underline; }
+.hq-right form { margin: 0; }
+.hq-right button { font: inherit; font-size: 13px; font-weight: 500; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: background .2s; }
+.hq-right button:hover { background: rgba(255, 255, 255, .22); }
+
 /* ---------- Admin shell (scoped under .adm) ---------- */
-.dash.admin { padding: calc(100px + env(safe-area-inset-top, 0px)) var(--gutter) 72px; }
+.dash.admin { min-height: calc(100vh - 58px); padding: 28px var(--gutter) 72px; }
+.adm-side { top: 78px; }
 
 .adm {
   max-width: var(--max);
@@ -11,7 +27,7 @@
 }
 
 /* sidebar */
-.adm-side { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 20px; }
+.adm-side { position: sticky; display: flex; flex-direction: column; gap: 16px; }
 .adm-brand .kick { display: block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .adm-brand h1 { font-size: 40px; text-transform: uppercase; line-height: .9; }
 
@@ -151,7 +167,8 @@
   .adm-brand h1 { font-size: 34px; }
 }
 @media (max-width: 900px) {
-  .dash.admin { padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
+  .dash.admin { padding-top: 18px; }
+  .hq-me { display: none; }
   .adm { grid-template-columns: minmax(0, 1fr); }
   .adm-side { position: static; gap: 14px; min-width: 0; }
   .adm-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
