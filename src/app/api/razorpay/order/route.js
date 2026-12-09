@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { razorpay } from '@/lib/razorpay/server';
 import { quote } from '@/lib/pricing';
 
@@ -61,7 +62,9 @@ export async function POST(request) {
     return NextResponse.json({ error: status === 401 ? 'Payment gateway authentication failed.' : 'Payment gateway error. Please try again.' }, { status });
   }
 
-  await supabase.from('orders').update({ razorpay_order_id: rzpOrder.id }).eq('id', order.id);
+  // RLS only lets admins update orders, so link the Razorpay order with the service-role client.
+  const { error: linkErr } = await createAdminClient().from('orders').update({ razorpay_order_id: rzpOrder.id }).eq('id', order.id);
+  if (linkErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
 
   return NextResponse.json({
     order_id: rzpOrder.id,
