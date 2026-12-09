@@ -1,115 +1,75 @@
-'use client';
+import Link from 'next/link';
+
+const YEAR = new Date().getFullYear();
+
+const COLS = [
+  {
+    title: 'Shop',
+    links: [
+      ['/#buy', 'Buy Transform'],
+      ['/#buy', 'Pack of 6 · 12 · 24'],
+      ['/#buy', 'Subscribe & save'],
+      ['/#formula', 'What’s in your can'],
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      ['/about', 'Why Transform'],
+      ['/#philosophy', 'Our philosophy'],
+      ['/#athletes', 'Athletes'],
+      ['/contact', 'Contact us'],
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      ['/faq', 'FAQ'],
+      ['/dashboard', 'Your account & orders'],
+      ['/refund', 'Returns & refunds'],
+      ['/contact', 'Wholesale & partnerships'],
+    ],
+  },
+];
 
 export default function Footer() {
   return (
     <footer id="site-footer">
-      <div className="ghost" aria-hidden="true">{"TRANSFORM"}</div>
-      <div className="wrap">
-        <div className="meta">
-          <span>{"Transform Performance Energy"}</span>
-          <span>
-            {"Ahmedabad, India · "}
-            <time id="ftime">{"--:--"}</time>
-            {" IST"}
-          </span>
-          <span>{"23.02° N, 72.57° E"}</span>
+      <div className="wrap ft-top">
+        <div className="ft-brand">
+          <Link href="/" className="ft-logo" aria-label="Transform home">
+            <img src="/assets/logo.png" alt="" width="26" height="40" />
+            <b>TRANSFORM</b>
+          </Link>
+          <p>
+            Performance energy for athletes who train with intent. 100 mg caffeine, 100 mg L-Theanine,
+            zero sugar. 330 ml, Citrus Blue.
+          </p>
+          <ul className="ft-contact">
+            <li><a href="mailto:info@drinktransform.com">info@drinktransform.com</a></li>
+            <li><a href="https://www.instagram.com/drink_transform/" target="_blank" rel="noopener">Instagram · @drink_transform</a></li>
+            <li>Ahmedabad, India</li>
+          </ul>
         </div>
+
+        {COLS.map((c) => (
+          <nav key={c.title} className="ft-col" aria-label={c.title}>
+            <h4>{c.title}</h4>
+            <ul>
+              {c.links.map(([href, label]) => <li key={label}><a href={href}>{label}</a></li>)}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className="wrap mid">
-        <span className="kick">{"Transform Performance Energy"}</span>
-        {' '}
-        <img className="flogo" src="/assets/logo.png" alt="" />
-        <h2 className="rv">
-          <span className="ln">
-            <em>{"For the work."}</em>
-          </span>
-          <span className="ln">
-            <em className="soft">{"With intention."}</em>
-          </span>
-        </h2>
-        <form className="sub" onSubmit={(e) => { e.preventDefault(); e.currentTarget.querySelector('button').textContent = 'Subscribed'; }}>
-          <input type="email" placeholder="Email for launch updates" autoComplete="email" aria-label="Email" />
-          <button type="submit">{"Subscribe"}</button>
-        </form>
-        <nav aria-label="Footer">
-          <a href="/">{"Home"}</a>
-          <a href="/about">{"Why Transform"}</a>
-          <a href="/#formula">{"Formula"}</a>
-          <a href="/#athletes">{"Athletes"}</a>
-          <a href="/faq">{"FAQ"}</a>
-          <a href="/contact">{"Contact"}</a>
-          <a href="/#buy">{"Buy Transform"}</a>
+
+      <div className="wrap ft-bottom">
+        <span>© {YEAR} Transform Performance Energy. All rights reserved.</span>
+        <nav className="ft-legal" aria-label="Legal">
+          <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms of service</a>
+          <a href="/refund">Refund policy</a>
         </nav>
-        <div className="social">
-          <a href="https://www.instagram.com/drink_transform/">{"Instagram"}</a>
-          <a href="mailto:info@drinktransform.com">{"info@drinktransform.com"}</a>
-          <a href="#top" className="up">{"Back to top ↑"}</a>
-        </div>
-      </div>
-      <div className="tick band" aria-hidden="true">
-        <div className="t">
-          <span>
-            {"Transform"}
-            <i />
-          </span>
-          <span>
-            {"Built for athletes"}
-            <i />
-          </span>
-          <span>
-            {"Engineered for peak performance"}
-            <i />
-          </span>
-          <span>
-            {"Citrus Blue"}
-            <i />
-          </span>
-          <span>
-            {"Transform"}
-            <i />
-          </span>
-          <span>
-            {"Built for athletes"}
-            <i />
-          </span>
-          <span>
-            {"Engineered for peak performance"}
-            <i />
-          </span>
-          <span>
-            {"Citrus Blue"}
-            <i />
-          </span>
-          <span>
-            {"Transform"}
-            <i />
-          </span>
-          <span>
-            {"Built for athletes"}
-            <i />
-          </span>
-          <span>
-            {"Engineered for peak performance"}
-            <i />
-          </span>
-          <span>
-            {"Citrus Blue"}
-            <i />
-          </span>
-        </div>
-      </div>
-      <div className="wrap">
-        <div className="fine">
-          <span>{"© 2026 Transform Performance Energy"}</span>
-          <span>{"Built for athletes. Engineered for peak performance."}</span>
-          <span>
-            <a href="/privacy">{"Privacy"}</a>
-            {" · "}
-            <a href="/terms">{"Terms"}</a>
-            {" · "}
-            <a href="/refund">{"Refunds"}</a>
-          </span>
-        </div>
+        <span className="ft-pay">Secure payments by Razorpay · UPI · Cards · Net banking</span>
       </div>
     </footer>
   );
