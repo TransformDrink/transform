@@ -20,6 +20,10 @@ const poses = [
   { x: -.16, y: 0,    s: 1.05, rz: -10 }, // buy: resolved at runtime to the product stage
   { x: -.16, y: 0,    s: 1.05, rz: -10 },
 ];
+if (matchMedia('(max-width:900px)').matches) { // phone: text sits on top, can rides in the lower half
+  poses[0] = { x: .14, y: .24, s: 1, rz: 8 };
+  poses[1] = { x: -.12, y: .24, s: 1, rz: -10 };
+}
 const stageImg = document.querySelector('#buy .stage img'), canEl = document.getElementById('can');
 function stagePose() { // where the can must sit to land on the product stage, in the stage's own frame
   const ir = stageImg.getBoundingClientRect(), pr = document.querySelector('#canstage .pin').getBoundingClientRect(), cr = canEl.getBoundingClientRect();

@@ -470,3 +470,38 @@ footer#site-footer .ft-contact a:hover svg{opacity:1}
 #hero .ctas .btn{flex:1 1 0;width:auto;padding-inline:10px;font-size:14px}
 #hero .wrap{padding-bottom:40px}
 }
+
+/* Phone: keep the sliding can, smaller, in the lower half under the chapter copy */
+@media (max-width:900px){
+#canstage{display:block!important}
+#can{width:min(34vw,140px);filter:drop-shadow(0 24px 36px rgba(20,19,23,.28))}
+#story .chapter.left,#story .chapter.right{min-height:100svh;align-items:flex-start}
+#story .chapter.left .wrap,#story .chapter.right .wrap{padding-block:calc(84px + env(safe-area-inset-top,0px)) 40px}
+}
+
+/* Phone banners: portrait crop with copy over the sky, can stays visible at the bottom */
+@media (max-width:900px){
+.banner{aspect-ratio:3/4;min-height:0;display:grid;align-items:start;background:none}
+.banner .ph{position:absolute;inset:0;aspect-ratio:auto;clip-path:none}
+.banner .ph img{transform:none!important;object-fit:cover}
+#session .ph img{object-position:92% 50%}
+#anyhour .ph img{object-position:4% 50%}
+.banner::after{display:block}
+#session::after,#anyhour::after{background:linear-gradient(to bottom,rgba(10,8,20,.8) 0%,rgba(10,8,20,.42) 42%,rgba(10,8,20,0) 68%)}
+.banner .wrap{position:relative;padding-block:28px 0}
+.banner h2{font-size:clamp(38px,11vw,54px)}
+.banner .side{margin-top:12px}
+.banner .side p{font-size:15px;max-width:34ch}
+}
+
+/* Phone: the pinned can lands on the buy stage, so hide the static stage can like on desktop */
+@media (max-width:900px){
+#story #buy .stage img{opacity:0}
+#story #buy{min-height:100svh;display:flex;align-items:center}
+}
+/* About / inner prose pages: use more of the width on desktop */
+.prose{max-width:1120px}
+.prose.legal{max-width:760px}
+@media (min-width:1200px){
+.prose p,.prose li{font-size:18px}
+}

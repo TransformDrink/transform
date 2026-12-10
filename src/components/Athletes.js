@@ -85,20 +85,6 @@ export default function Athletes() {
         </a>
       </div>
       <div className="wrap">
-        <div className="strip">
-          <span>
-            <b>{"Program"}</b>
-            {" runs season by season"}
-          </span>
-          <span>
-            <b>{"Sports"}</b>
-            {" Track, strength, MMA, basketball"}
-          </span>
-          <span>
-            <b>{"Follow"}</b>
-            {" @drink_transform"}
-          </span>
-        </div>
       </div>
     </section>
   );
