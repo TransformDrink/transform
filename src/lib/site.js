@@ -27,10 +27,10 @@ if (phone) { // phone: text sits on top, can rides in the lower third
 }
 const stageImg = document.querySelector('#buy .stage img'), canEl = document.getElementById('can');
 function stagePose() { // where the can must sit to land on the product stage, in the stage's own frame
-  const ir = stageImg.getBoundingClientRect(), pr = document.querySelector('#canstage .pin').getBoundingClientRect(), cr = canEl.getBoundingClientRect();
-  const baseW = parseFloat(getComputedStyle(canEl).width) || cr.width;
+  const ir = stageImg.getBoundingClientRect(), pr = pinEl.getBoundingClientRect();
+  const baseH = canEl.offsetHeight || (canEl.offsetWidth * 1200 / 461); // untransformed layout size
   const Hn = phone ? (pinEl.offsetHeight || H) : H;
-  return { x: (ir.left + ir.width / 2 - (pr.left + pr.width / 2)) / W, y: (ir.top + ir.height / 2 - (pr.top + pr.height / 2)) / Hn, s: ir.height / (baseW * 1200 / 461), rz: 0 };
+  return { x: (ir.left + ir.width / 2 - (pr.left + pr.width / 2)) / W, y: (ir.top + ir.height / 2 - (pr.top + pr.height / 2)) / Hn, s: ir.height / baseH, rz: 0 };
 }
 let W = innerWidth, H = innerHeight;
 function frame() {
@@ -48,6 +48,7 @@ function frame() {
     const a = poses[i], b = poses[i + 1];
     x = lerp(a.x, b.x, t) * W; y = lerp(a.y, b.y, t) * Hp; s = lerp(a.s, b.s, t); rz = lerp(a.rz, b.rz, t);
     const landed = -r.top >= total - 1;
+    if (landed) { const sp = stagePose(); x = sp.x * W; y = sp.y * Hp; s = sp.s; rz = 0; }
     can.style.opacity = landed || r.top > H * .85 ? 0 : 1;
     stageImg.style.opacity = landed ? 1 : 0;
   } else {

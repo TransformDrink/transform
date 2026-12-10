@@ -6,9 +6,9 @@ const COLS = [
   {
     title: 'Shop',
     links: [
-      ['/#buy', 'Buy Transform'],
-      ['/#buy', 'Pack of 6 · 12 · 24'],
-      ['/#buy', 'Subscribe & save'],
+      ['/product', 'Buy Transform'],
+      ['/product', 'Pack of 6 · 12 · 24'],
+      ['/product', 'Subscribe & save'],
       ['/#formula', 'What’s in your can'],
     ],
   },

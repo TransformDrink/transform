@@ -1,26 +1,27 @@
 import NavAuth from './NavAuth';
 import CartLink from './CartLink';
+import NavLinks from './NavLinks';
+
+const LINKS = [
+  ['/product', 'The can'],
+  ['/about', 'Why Transform'],
+  ['/contact', 'Contact'],
+];
 
 export default function Nav() {
   return (
     <>
     <div id="bar" aria-hidden="true" />
-    <nav className="top sn" aria-label="Main">
+    <nav className="top sn v2" aria-label="Main">
       <a className="brand" href="/">
         <img alt="" src="/assets/logo.png" />
         {"TRANSFORM"}
       </a>
-      <div className="pill">
-        <a href="/about">{"Why Transform"}</a>
-        <a href="/#formula">{"Formula"}</a>
-        <a href="/#athletes">{"Athletes"}</a>
-        <a href="/faq">{"FAQ"}</a>
-        <a href="/contact">{"Contact"}</a>
-      </div>
+      <NavLinks links={LINKS} className="links" />
       <div className="right">
         <NavAuth className="navauth" />
         <CartLink className="navcart" />
-        <a className="btn w" href="/product">{"Buy Transform"}</a>
+        <a className="btn w" href="/product">{"Buy now"}</a>
         <button className="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
           <span />
           <span />
@@ -29,14 +30,12 @@ export default function Nav() {
       </div>
     </nav>
     <div id="menu" className="sn" aria-label="Menu">
-      <a href="/about">{"Why Transform"}</a>
-      <a href="/#formula">{"Formula"}</a>
-      <a href="/#athletes">{"Athletes"}</a>
-      <a href="/faq">{"FAQ"}</a>
-        <a href="/contact">{"Contact"}</a>
-      <NavAuth className="" />
-      <a href="/cart">{"Cart"}</a>
-      <a className="btn w" href="/product">{"Buy Transform"}</a>
+      {LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+      <div className="menu-meta">
+        <NavAuth className="" />
+        <a href="/cart">{"Cart"}</a>
+      </div>
+      <a className="btn w" href="/product">{"Buy now"}</a>
     </div>
     </>
   );

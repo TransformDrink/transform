@@ -47,7 +47,7 @@ export default async function Dashboard({ searchParams }) {
         <article className="card">
           <h2>Orders</h2>
           {!orders?.length ? (
-            <p className="muted">No orders yet. <Link href="/#buy">Shop packs →</Link></p>
+            <p className="muted">No orders yet. <Link href="/product">Shop packs →</Link></p>
           ) : (
             <table className="tbl">
               <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Deliver to</th><th>Total</th><th>Status</th><th>Tracking</th></tr></thead>

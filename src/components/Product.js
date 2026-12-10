@@ -10,7 +10,7 @@ export default function Product() {
           </h2>
           <div className="side">
             <p>{"Bold citrus with a refreshing twist. One can, one session, nothing to mix. Zero sugar."}</p>
-            <a className="btn lg" href="#buy">{"Choose your pack"}</a>
+            <a className="btn lg" href="/product">{"Choose your pack"}</a>
           </div>
         </div>
       </div>

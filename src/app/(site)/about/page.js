@@ -65,7 +65,7 @@ export default function About() {
           <h2>{"Founded in 2024 by two athletes who couldn't find an energy drink that respected the work."}</h2>
           <p>{"Transform is a partnership firm based in Ahmedabad, Gujarat. Questions, wholesale or partnerships: "}<a href="mailto:info@drinktransform.com">{"info@drinktransform.com"}</a>{"."}</p>
           <p className="sig">{"For the work. With intention."}</p>
-          <div className="ctas"><a className="btn lg" href="/#buy">{"Shop packs"}</a><a className="btn lg ghost" href="/contact">{"Contact us"}</a></div>
+          <div className="ctas"><a className="btn lg" href="/product">{"Shop packs"}</a><a className="btn lg ghost" href="/contact">{"Contact us"}</a></div>
         </div>
       </section>
     </>
