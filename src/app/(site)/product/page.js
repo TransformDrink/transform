@@ -11,12 +11,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 const SHOTS = [
-  { src: '/assets/can-shot.webp', alt: 'Transform Citrus Blue can on ice', label: 'Citrus Blue · 330 ml', tone: 'dark' },
-  { src: '/assets/can-white.webp', alt: 'Transform Citrus Blue can, studio', label: 'The can', tone: 'light' },
-  { src: '/assets/can-ice.webp', alt: 'Close-up of condensation on the can', label: 'Served cold', tone: 'light' },
-  { src: '/assets/can-gym.webp', alt: 'Transform can on a gym floor', label: 'Before the session', tone: 'dark' },
-  { src: '/assets/can-turf.webp', alt: 'Transform can on stadium turf', label: 'Any surface', tone: 'dark' },
-  { src: '/assets/can-hand.webp', alt: 'Athlete holding a Transform can', label: 'One can, one session', tone: 'dark' },
+  { src: '/assets/can-wide.webp', alt: 'Transform Citrus Blue can on ice', label: 'Citrus Blue · 330 ml', tone: 'dark', wide: true },
 ];
 
 export default async function ProductPage() {
@@ -29,12 +24,6 @@ export default async function ProductPage() {
             <Gallery shots={SHOTS} />
             <OrderPanel products={products} />
           </div>
-
-          <section className="pdp-story" aria-label="Transform in use">
-            <div className="big"><img src="/assets/can-turf.webp" alt="" loading="lazy" /><p>Made for the hour before the win. Open it cold, settle in, and give the session everything.</p></div>
-            <div className="small"><img src="/assets/can-hand.webp" alt="" loading="lazy" /></div>
-            <div className="small"><img src="/assets/can-gym.webp" alt="" loading="lazy" /></div>
-          </section>
 
           <div className="pdp-info">
             <article>
