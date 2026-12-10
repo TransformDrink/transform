@@ -989,3 +989,12 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 .pdp-faq details p{margin:0;padding:0 48px 22px 0;font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.68);max-width:62ch}
 .pdp-faq details a{color:#9aa3ff}
 .pdp-page .pdp-info{display:none}
+
+/* accordion inside the order panel */
+.pdp-page #buy .order .pdp-faq{padding:4px 0 0;background:none}
+.pdp-page #buy .order .pdp-faq summary{padding:14px 0;font-size:18px}
+.pdp-page #buy .order .pdp-faq details p{font-size:14px;padding-bottom:16px}
+
+/* no hairline between dark product page and footer */
+.pdp-page+#site-footer,.pdp-page~#site-footer{border-top-color:transparent}
+#site-footer{border-top-color:rgba(255,255,255,.08)}

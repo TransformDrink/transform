@@ -6,6 +6,7 @@ import { inr } from '@/lib/format';
 import { quote, INTERVAL_LABEL, MRP_PER_CAN } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 import Checkout, { ensureSignedIn } from './Checkout';
+import ProductDetails from './ProductDetails';
 
 const money = (n) => inr(n);
 
@@ -119,21 +120,7 @@ export default function OrderPanel({ products }) {
         </div>
       </div>
 
-      {q ? (
-        <div className="summary">
-          <div><span>{product.name} × {qty}</span><b>{money(q.subtotal)}</b></div>
-          <div className="muted"><span>MRP {money(q.mrp * qty)} · you save</span><b>{money(q.saving * qty)}</b></div>
-          <div><span>Delivery</span><b>{q.shipping ? money(q.shipping) : 'At checkout'}</b></div>
-          <div className="total"><span>{effectiveMode === 'subscribe' ? 'Charged today & each delivery' : 'Total'}</span><b>{money(q.total)}</b></div>
-          <small>Prices include GST. Pack and subscription prices can&apos;t be combined with coupon codes.</small>
-        </div>
-      ) : (
-        <div className="price">
-          <span>Price per pack</span>
-          <b>To be confirmed</b>
-          <small>Final prices and checkout will be added when delivery and payment are ready.</small>
-        </div>
-      )}
+      <ProductDetails />
 
       {effectiveMode === 'subscribe' && (
         <p className="terms">
