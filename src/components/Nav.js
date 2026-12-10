@@ -3,8 +3,7 @@ import CartLink from './CartLink';
 import NavLinks from './NavLinks';
 
 const LINKS = [
-  ['/product', 'The can'],
-  ['/about', 'Why Transform'],
+  ['/about', 'About'],
   ['/contact', 'Contact'],
 ];
 
@@ -12,12 +11,14 @@ export default function Nav() {
   return (
     <>
     <div id="bar" aria-hidden="true" />
-    <nav className="top sn v2" aria-label="Main">
-      <a className="brand" href="/">
-        <img alt="" src="/assets/logo.png" />
-        {"TRANSFORM"}
-      </a>
-      <NavLinks links={LINKS} className="links" />
+    <nav className="top sn v4" aria-label="Main">
+      <div className="left">
+        <a className="brand" href="/">
+          <img alt="" src="/assets/logo.png" />
+          {"TRANSFORM"}
+        </a>
+        <NavLinks links={LINKS} className="links" />
+      </div>
       <div className="right">
         <NavAuth className="navauth" />
         <CartLink className="navcart" />

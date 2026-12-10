@@ -6,10 +6,6 @@ export default function AnyhourBanner() {
       </div>
       <div className="wrap">
         <div className="grid">
-          <div className="tag">
-            <span>{"Any hour"}</span>
-            <span>{"Any surface"}</span>
-          </div>
           <div className="side">
             <p>{"Early sessions, late sessions, the ones squeezed between everything else. The formula doesn't change. Neither should your focus."}</p>
           </div>

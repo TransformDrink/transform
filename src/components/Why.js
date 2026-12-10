@@ -5,7 +5,6 @@ export default function Why() {
         <div className="head">
           <span className="k">{"Why Transform?"}</span>
           <h2 className="rv">{"For the work behind every breakthrough"}</h2>
-          <p>{"Every personal best starts before anyone is watching: the early session, the extra rep, the decision to show up again. We made Transform for those moments, the training that builds performance, one session at a time."}</p>
         </div>
         <div className="cards">
           <article>
@@ -18,8 +17,8 @@ export default function Why() {
           <article>
             <h3>{"A formula with purpose"}</h3>
             <p>{"100 mg caffeine paired with 100 mg L-Theanine, alongside other functional performance ingredients and essential sodium and potassium electrolytes. Every ingredient has a purpose. Every quantity is transparent."}</p>
-            <div className="ph canph">
-              <img src="/assets/can.webp" alt="" loading="lazy" />
+            <div className="ph">
+              <img src="/assets/can-shot.webp" alt="" loading="lazy" />
             </div>
           </article>
           <article>

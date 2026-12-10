@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import OrderPanel from '@/components/OrderPanel';
+import Gallery from '@/components/Gallery';
 import { getProducts } from '@/lib/products';
 
 export const metadata = {
@@ -9,29 +10,31 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
+const SHOTS = [
+  { src: '/assets/can-shot.webp', alt: 'Transform Citrus Blue can on ice', label: 'Citrus Blue · 330 ml', tone: 'dark' },
+  { src: '/assets/can-white.webp', alt: 'Transform Citrus Blue can, studio', label: 'The can', tone: 'light' },
+  { src: '/assets/can-ice.webp', alt: 'Close-up of condensation on the can', label: 'Served cold', tone: 'light' },
+  { src: '/assets/can-gym.webp', alt: 'Transform can on a gym floor', label: 'Before the session', tone: 'dark' },
+  { src: '/assets/can-turf.webp', alt: 'Transform can on stadium turf', label: 'Any surface', tone: 'dark' },
+  { src: '/assets/can-hand.webp', alt: 'Athlete holding a Transform can', label: 'One can, one session', tone: 'dark' },
+];
+
 export default async function ProductPage() {
   const products = await getProducts();
   return (
     <main className="pdp-page">
       <section id="buy">
         <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>Citrus Blue</span></nav>
           <div className="pdp">
-            <div className="stage">
-              <div className="meta">
-                <span>Citrus Blue</span>
-                <span>330 ml · Zero sugar</span>
-              </div>
-              <img src="/assets/can.webp" alt="Transform Performance Energy, Citrus Blue, 330 ml can" width="461" height="1200" fetchPriority="high" />
-              <div className="specs">
-                <div><span>Caffeine</span><b>100 mg</b></div>
-                <div><span>Sugar</span><b>0 g</b></div>
-                <div><span>Serving</span><b>One can</b></div>
-                <div><span>Ingredients</span><b>6, stated</b></div>
-              </div>
-            </div>
+            <Gallery shots={SHOTS} />
             <OrderPanel products={products} />
           </div>
+
+          <section className="pdp-story" aria-label="Transform in use">
+            <div className="big"><img src="/assets/can-turf.webp" alt="" loading="lazy" /><p>Made for the hour before the win. Open it cold, settle in, and give the session everything.</p></div>
+            <div className="small"><img src="/assets/can-hand.webp" alt="" loading="lazy" /></div>
+            <div className="small"><img src="/assets/can-gym.webp" alt="" loading="lazy" /></div>
+          </section>
 
           <div className="pdp-info">
             <article>

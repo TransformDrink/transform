@@ -123,7 +123,7 @@ export default function OrderPanel({ products }) {
         <div className="summary">
           <div><span>{product.name} × {qty}</span><b>{money(q.subtotal)}</b></div>
           <div className="muted"><span>MRP {money(q.mrp * qty)} · you save</span><b>{money(q.saving * qty)}</b></div>
-          <div><span>Delivery</span><b>{q.shipping ? money(q.shipping) : 'Free'}</b></div>
+          <div><span>Delivery</span><b>{q.shipping ? money(q.shipping) : 'At checkout'}</b></div>
           <div className="total"><span>{effectiveMode === 'subscribe' ? 'Charged today & each delivery' : 'Total'}</span><b>{money(q.total)}</b></div>
           <small>Prices include GST. Pack and subscription prices can&apos;t be combined with coupon codes.</small>
         </div>
