@@ -581,3 +581,24 @@ nav.top.sn.solid{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-b
 #hero .wrap{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;padding-bottom:28px}
 #hero .side{margin-top:auto}
 }
+
+/* Phone story v3: big centred can in the lower half, chapter copy pinned at the top and faded in/out per chapter */
+@media (max-width:900px){
+#can{width:min(40vw,150px);filter:drop-shadow(0 30px 44px rgba(20,19,23,.3))}
+#story .chapter.left,#story .chapter.right{display:block;min-height:140svh}
+#story .chapter.left .wrap,#story .chapter.right .wrap{position:sticky;top:0;padding-block:calc(78px + env(safe-area-inset-top,0px)) 24px}
+#story .chapter .copy{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.1,1)}
+#story .chapter.on .copy{opacity:1;transform:none}
+#story .chapter .copy h2{font-size:clamp(28px,8vw,36px);margin-bottom:12px}
+#story .copy .list li{padding-block:10px}
+#story .copy .list li b{font-size:17px}
+#story .copy .list li span{font-size:13.5px}
+}
+
+/* Phone story: list shows titles only, so copy stays in the top 40% */
+@media (max-width:900px){
+#story .copy .list li span{display:none}
+#story .copy .list li{padding-block:9px;display:flex;align-items:center;gap:10px}
+#story .copy .list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue);flex:none}
+#story .copy .list li b{font-size:18px}
+}

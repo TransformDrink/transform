@@ -22,8 +22,8 @@ const poses = [
 ];
 const phone = matchMedia('(max-width:900px)').matches, buyEl = document.getElementById('buy');
 if (phone) { // phone: text sits on top, can rides in the lower third
-  poses[0] = { x: .16, y: .33, s: 1, rz: 8 };
-  poses[1] = { x: -.14, y: .33, s: 1, rz: -10 };
+  poses[0] = { x: .16, y: .22, s: 1, rz: 8 };
+  poses[1] = { x: -.16, y: .22, s: 1, rz: -10 };
 }
 const stageImg = document.querySelector('#buy .stage img'), canEl = document.getElementById('can');
 function stagePose() { // where the can must sit to land on the product stage, in the stage's own frame
@@ -46,8 +46,7 @@ function frame() {
     const a = poses[i], b = poses[i + 1];
     x = lerp(a.x, b.x, t) * W; y = lerp(a.y, b.y, t) * H; s = lerp(a.s, b.s, t); rz = lerp(a.rz, b.rz, t);
     const landed = -r.top >= total - 1;
-    const dip = 1 - .85 * Math.sin(p * Math.PI * 2) ** 2; // fade through each hand-off so copy never sits on the can
-    can.style.opacity = landed || r.top > H * .85 ? 0 : dip;
+    can.style.opacity = landed || r.top > H * .85 ? 0 : 1;
     stageImg.style.opacity = landed ? 1 : 0;
   } else {
     const total = Math.max(1, r.height - H);
@@ -64,7 +63,7 @@ function frame() {
   stage.style.opacity = 1; story.classList.toggle('on', r.top < H * .85);
   nav.classList.toggle('solid', scrollY > 40);
   bar.style.transform = `scaleX(${clamp(scrollY / (document.documentElement.scrollHeight - H), 0, 1)})`;
-  chapters.forEach(c => { const cr = c.getBoundingClientRect(); c.classList.toggle('on', cr.top < H * .7 && cr.bottom > H * .3); });
+  chapters.forEach(c => { const cr = c.getBoundingClientRect(); c.classList.toggle('on', phone ? cr.top < H * .1 && cr.top > -H * .55 : cr.top < H * .7 && cr.bottom > H * .3); });
 }
 let ticking = false;
 let lenis = null;
