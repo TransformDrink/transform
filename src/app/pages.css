@@ -460,3 +460,13 @@ footer#site-footer .ft-contact a:hover svg{opacity:1}
 .banner{aspect-ratio:auto;min-height:0;height:min(90vh,1000px)}
 .banner .ph img{object-position:50% 60%}
 }
+
+/* Phone hero: headline, one line, two buttons. No paragraph, no spec grid */
+@media (max-width:560px){
+#hero .side p,#hero .spec{display:none}
+#hero h1 small{font-size:.34em;max-width:30ch}
+#hero .side{margin-top:0}
+#hero .ctas{flex-direction:row;gap:10px}
+#hero .ctas .btn{flex:1 1 0;width:auto;padding-inline:10px;font-size:14px}
+#hero .wrap{padding-bottom:40px}
+}
