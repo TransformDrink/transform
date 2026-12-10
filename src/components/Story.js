@@ -1,4 +1,4 @@
-import OrderPanel from './OrderPanel';
+import BuyTeaser from './BuyTeaser';
 
 export default function Story({ products = [] }) {
   return (
@@ -73,7 +73,7 @@ export default function Story({ products = [] }) {
                 </div>
               </div>
             </div>
-            <OrderPanel products={products} />
+            <BuyTeaser products={products} />
           </div>
         </div>
       </section>

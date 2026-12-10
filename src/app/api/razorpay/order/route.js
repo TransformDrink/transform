@@ -20,19 +20,36 @@ export async function POST(request) {
 
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
-  const qty = Math.min(Math.max(parseInt(body.qty, 10) || 1, 1), 20);
   const subscribe = body.mode === 'subscribe' || Boolean(body.subscribe);
   const intervalDays = parseInt(body.interval_days, 10) || 30;
+  const clampQty = (n) => Math.min(Math.max(parseInt(n, 10) || 1, 1), 20);
 
-  const { data: product } = await supabase.from('products').select('*').eq('id', body.product_id).eq('active', true).single();
-  if (!product) return NextResponse.json({ error: 'Pack not found.' }, { status: 400 });
-  if (subscribe && (product.sub_price_inr == null || !(product.sub_intervals || []).includes(intervalDays))) {
-    return NextResponse.json({ error: 'Subscription is not available for this pack.' }, { status: 400 });
+  // Lines: either { items: [{product_id, qty}] } (cart, one-time) or legacy { product_id, qty } (product page).
+  const wanted = Array.isArray(body.items) && body.items.length
+    ? body.items.map((i) => ({ product_id: i.product_id, qty: clampQty(i.qty) }))
+    : [{ product_id: body.product_id, qty: clampQty(body.qty) }];
+  if (subscribe && wanted.length !== 1) return NextResponse.json({ error: 'Subscriptions are one pack at a time.' }, { status: 400 });
+  const ids = [...new Set(wanted.map((w) => w.product_id).filter(Boolean))];
+  if (!ids.length) return NextResponse.json({ error: 'Nothing to order.' }, { status: 400 });
+
+  const { data: prods } = await supabase.from('products').select('*').in('id', ids).eq('active', true);
+  const byId = Object.fromEntries((prods || []).map((p) => [p.id, p]));
+  const lines = [];
+  for (const w of wanted) {
+    const product = byId[w.product_id];
+    if (!product) return NextResponse.json({ error: 'Pack not found.' }, { status: 400 });
+    if (subscribe && (product.sub_price_inr == null || !(product.sub_intervals || []).includes(intervalDays))) {
+      return NextResponse.json({ error: 'Subscription is not available for this pack.' }, { status: 400 });
+    }
+    const q = quote(product, { mode: subscribe ? 'subscribe' : 'once', qty: w.qty });
+    if (!q) return NextResponse.json({ error: `${product.name} is not priced yet.` }, { status: 400 });
+    lines.push({ product, qty: w.qty, q });
   }
-  const q = quote(product, { mode: subscribe ? 'subscribe' : 'once', qty });
-  if (!q) return NextResponse.json({ error: 'This pack is not priced yet.' }, { status: 400 });
+  const product = lines[0].product, qty = lines[0].qty, q = lines[0].q;
 
-  const subtotal = q.subtotal, shipping = q.shipping, total = q.total;
+  const subtotal = lines.reduce((s, l) => s + l.q.subtotal, 0);
+  const shipping = q.shipping;
+  const total = subtotal + shipping;
   const amountPaise = Math.round(total * 100);
   if (amountPaise < 100) return NextResponse.json({ error: 'Amount must be at least ₹1.' }, { status: 400 });
 
@@ -47,7 +64,7 @@ export async function POST(request) {
   const { data: order, error: dbErr } = await supabase.from('orders').insert({
     user_id: user.id,
     status: 'pending',
-    items: [{ product_id: product.id, name: `${product.name} · ${product.variant}`, pack_size: product.pack_size, qty, price_inr: q.price, mrp_inr: q.mrp, mode: q.mode }],
+    items: lines.map((l) => ({ product_id: l.product.id, name: `${l.product.name} · ${l.product.variant}`, pack_size: l.product.pack_size, qty: l.qty, price_inr: l.q.price, mrp_inr: l.q.mrp, mode: l.q.mode })),
     subtotal_inr: subtotal,
     shipping_inr: shipping,
     total_inr: total,
@@ -63,7 +80,7 @@ export async function POST(request) {
       currency: 'INR',
       receipt: order.id,
       payment_capture: 1,
-      notes: { order_id: order.id, user_id: user.id, product: product.name, qty: String(qty), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : ''), ship_to: `${address.full_name}, ${address.address_line}, ${address.city} ${address.pincode}`, phone: address.phone },
+      notes: { order_id: order.id, user_id: user.id, product: lines.map((l) => `${l.product.name} x${l.qty}`).join(', ').slice(0, 250), qty: String(lines.reduce((s, l) => s + l.qty, 0)), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : ''), ship_to: `${address.full_name}, ${address.address_line}, ${address.city} ${address.pincode}`, phone: address.phone },
     });
   } catch (e) {
     // Don't leave a dangling pending order when the gateway refused to create one.
@@ -83,6 +100,8 @@ export async function POST(request) {
     key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID,
     prefill: { name: address.full_name, email: user.email || '', contact: `+91${address.phone}` },
     notes: { order_id: order.id },
-    description: `${product.name} (${product.pack_size} cans) × ${qty}${subscribe ? ' · subscription, first delivery' : ''}`,
+    description: lines.length === 1
+      ? `${product.name} (${product.pack_size} cans) × ${qty}${subscribe ? ' · subscription, first delivery' : ''}`
+      : `${lines.length} packs · ${lines.reduce((s, l) => s + l.qty, 0)} items`,
   });
 }

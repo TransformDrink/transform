@@ -1,4 +1,5 @@
 import NavAuth from './NavAuth';
+import CartLink from './CartLink';
 
 export default function Nav() {
   return (
@@ -19,7 +20,8 @@ export default function Nav() {
       </div>
       <div className="right">
         <NavAuth className="navauth" />
-        <a className="btn w" href="/#buy">{"Buy Transform"}</a>
+        <CartLink className="navcart" />
+        <a className="btn w" href="/product">{"Buy Transform"}</a>
         <button className="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
           <span />
           <span />
@@ -35,7 +37,8 @@ export default function Nav() {
       <a href="/faq">{"FAQ"}</a>
         <a href="/contact">{"Contact"}</a>
       <NavAuth className="" />
-      <a className="btn w" href="/#buy">{"Buy Transform"}</a>
+      <a href="/cart">{"Cart"}</a>
+      <a className="btn w" href="/product">{"Buy Transform"}</a>
     </div>
     </>
   );
