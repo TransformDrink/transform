@@ -22,8 +22,8 @@ const poses = [
 ];
 const phone = matchMedia('(max-width:900px)').matches, buyEl = document.getElementById('buy'), pinEl = document.querySelector('#canstage .pin');
 if (phone) { // phone: text sits on top, can rides in the lower third
-  poses[0] = { x: .16, y: .22, s: 1, rz: 8 };
-  poses[1] = { x: -.16, y: .22, s: 1, rz: -10 };
+  poses[0] = { x: .2, y: .2, s: 1, rz: 8 };
+  poses[1] = { x: -.2, y: .2, s: 1, rz: -10 };
 }
 const stageImg = document.querySelector('#buy .stage img'), canEl = document.getElementById('can');
 function stagePose() { // where the can must sit to land on the product stage, in the stage's own frame
@@ -65,7 +65,7 @@ function frame() {
   stage.style.opacity = 1; story.classList.toggle('on', r.top < H * .85);
   nav.classList.toggle('solid', scrollY > 40);
   bar.style.transform = `scaleX(${clamp(scrollY / (document.documentElement.scrollHeight - H), 0, 1)})`;
-  chapters.forEach(c => { const cr = c.getBoundingClientRect(); c.classList.toggle('on', phone ? cr.top < H * .1 && cr.top > -H * .55 : cr.top < H * .7 && cr.bottom > H * .3); });
+  chapters.forEach(c => { const cr = c.getBoundingClientRect(); c.classList.toggle('on', phone ? cr.top <= H * .08 && cr.bottom > H * .3 : cr.top < H * .7 && cr.bottom > H * .3); });
 }
 let ticking = false;
 let lenis = null;

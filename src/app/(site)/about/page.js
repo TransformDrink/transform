@@ -9,17 +9,6 @@ export default function About() {
     <>
       <PageHero kick="Why Transform" title="For the work behind every breakthrough" lead="Every personal best starts before anyone is watching: the early session, the extra rep, the decision to show up again. We made Transform for those moments." img="/assets/ban-gym.webp" />
 
-      <section className="ab-stats" aria-label="At a glance">
-        <div className="wrap">
-          <ul>
-            <li><b>{"100"}<small>{"mg"}</small></b><span>{"Caffeine, measured for a session"}</span></li>
-            <li><b>{"1:1"}</b><span>{"Caffeine to L-Theanine"}</span></li>
-            <li><b>{"0"}<small>{"g"}</small></b><span>{"Sugar"}</span></li>
-            <li><b>{"330"}<small>{"ml"}</small></b><span>{"One can, ready to drink"}</span></li>
-          </ul>
-        </div>
-      </section>
-
       <section className="ab-sec">
         <div className="wrap ab-grid">
           <div className="ab-copy">
