@@ -81,8 +81,8 @@ function manifesto() {}
 const bl = [...document.querySelectorAll('#blist li')], bcur = document.getElementById('bcur');
 function benefits() { let best = 0, bd = 1e9; bl.forEach((li, i) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - H * .5); if (d < bd) { bd = d; best = i; } }); bl.forEach((li, i) => li.classList.toggle('on', i === best)); bcur.textContent = String(best + 1).padStart(2, '0'); }
 document.querySelectorAll('#compare tbody tr').forEach((tr, i) => { tr.style.transitionDelay = i * 70 + 'ms'; io.observe(tr); });
-const ph = document.getElementById('philosophy'), phImg = ph.querySelector('img');
-function parallax() { const r = ph.getBoundingClientRect(); const t = clamp((H - r.top) / (H + r.height), 0, 1); phImg.style.transform = reduce ? 'none' : `scale(${lerp(1.12, 1.0, t)}) translateY(${lerp(-3, 3, t)}%)`; }
+const ph = document.getElementById('philosophy'), phImg = ph ? ph.querySelector('img') : null;
+function parallax() { if (!ph || !phImg) return; const r = ph.getBoundingClientRect(); const t = clamp((H - r.top) / (H + r.height), 0, 1); phImg.style.transform = reduce ? 'none' : `scale(${lerp(1.12, 1.0, t)}) translateY(${lerp(-3, 3, t)}%)`; }
 const bans = [...document.querySelectorAll('.banner')].map(b => ({ el: b, img: b.querySelector('img') }));
 const pc = document.querySelector('#product .canwrap'), ps = document.getElementById('product');
 function banners() {
@@ -109,7 +109,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classLis
 
 (() => {
 const nav = document.querySelector('nav.top.sn');
-const lightSecs = () => [...document.querySelectorAll('#hero, #session, #anyhour, #product, #philosophy, #site-footer')];
+const lightSecs = () => [...document.querySelectorAll('#hero, #session, #anyhour, #formula, #compare, #product, #site-footer')];
 function tone() { const y = scrollY + 40; let light = false; lightSecs().forEach(s => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) light = true; }); nav.classList.toggle('light', light); }
 addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 })();

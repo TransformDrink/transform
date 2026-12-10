@@ -13,7 +13,6 @@ export default function Nav() {
       <div className="pill">
         <a href="/about">{"Why Transform"}</a>
         <a href="/#formula">{"Formula"}</a>
-        <a href="/#philosophy">{"Philosophy"}</a>
         <a href="/#athletes">{"Athletes"}</a>
         <a href="/faq">{"FAQ"}</a>
         <a href="/contact">{"Contact"}</a>
@@ -32,7 +31,6 @@ export default function Nav() {
     <div id="menu" className="sn" aria-label="Menu">
       <a href="/about">{"Why Transform"}</a>
       <a href="/#formula">{"Formula"}</a>
-      <a href="/#philosophy">{"Philosophy"}</a>
       <a href="/#athletes">{"Athletes"}</a>
       <a href="/faq">{"FAQ"}</a>
         <a href="/contact">{"Contact"}</a>

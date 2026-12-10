@@ -452,3 +452,42 @@ footer#site-footer .ft-contact a:hover svg{opacity:1}
 .banner::after{display:none}
 .banner .wrap{position:relative;padding-block:28px 44px}
 }
+
+/* Mobile layout pass: stack narrow desktop columns to full width */
+@media (max-width:900px){
+#hero h1,#hero .side,#hero .ctas{grid-column:1/-1}
+#hero .side{gap:18px}
+#hero .side p{font-size:17px}
+#hero .ctas{display:flex;gap:10px}
+#hero .ctas .btn{flex:1 1 0;justify-content:center;white-space:nowrap;padding-inline:14px}
+#story .chapter.left .copy,#story .chapter.right .copy{grid-column:1/-1}
+#story .copy>p{max-width:none}
+#formula .head{grid-column:1/-1;margin-bottom:28px}
+#formula .head p{max-width:none;font-size:17px}
+#formula .note{grid-column:1/-1;justify-self:start;text-align:left;margin:0 0 28px;max-width:none}
+#faq .head,#faq .list{grid-column:1/-1}
+#faq .list{margin-top:24px}
+.banner .grid{display:grid}
+.banner h2{order:1}
+.banner .side{order:2;margin-top:16px}
+.banner .side p{max-width:none}
+#why .head p,#athletes .head p,#benefits .head p,#compare .head p{max-width:none}
+}
+@media (max-width:560px){
+#hero .ctas{flex-direction:column}
+#hero .ctas .btn{width:100%}
+}
+
+/* Tablet: wide photo slots so single-column Why cards don't tower */
+@media (min-width:561px) and (max-width:900px){
+#why .cards{grid-template-columns:1fr}
+#why article .ph{aspect-ratio:16/10}
+#why article .ph.canph img{width:22%}
+#why .cards article:first-child .ph img{object-position:50% 50%}
+#benefits ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Large screens: keep banners and hero within one viewport */
+@media (min-width:1800px){
+.banner{aspect-ratio:auto;min-height:0;height:min(90vh,1000px)}
+.banner .ph img{object-position:50% 60%}
+}

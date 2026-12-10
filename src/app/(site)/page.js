@@ -5,7 +5,6 @@ import Formula from '@/components/Formula';
 import Versus from '@/components/Versus';
 import SessionBanner from '@/components/SessionBanner';
 import Benefits from '@/components/Benefits';
-import Philosophy from '@/components/Philosophy';
 import Compare from '@/components/Compare';
 import Product from '@/components/Product';
 import Athletes from '@/components/Athletes';
@@ -28,7 +27,6 @@ export default async function Home() {
         <Versus />
         <SessionBanner />
         <Benefits />
-        <Philosophy />
         <Compare />
         <Product />
         <Athletes />
