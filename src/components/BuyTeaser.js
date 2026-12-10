@@ -1,45 +1,79 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { inr } from '@/lib/format';
-import { quote, MRP_PER_CAN } from '@/lib/pricing';
+import { quote, MRP_PER_CAN, SHIPPING_INR } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 
-/** Home-page buy card: pack list with Add to cart, plus a link to the full product page. */
+/** Home-page buy card: three pack cards with Add to cart, plus links to the product page and cart. */
 export default function BuyTeaser({ products }) {
   const cart = useCart();
-  const from = products.map((p) => quote(p, { mode: 'once' })).filter(Boolean).sort((a, b) => a.perCan - b.perCan)[0];
+  const [added, setAdded] = useState(null);
+  const priced = products.map((p) => ({ p, q: quote(p, { mode: 'once' }) })).filter((x) => x.q);
+  const from = priced.length ? Math.min(...priced.map((x) => x.q.perCan)) : null;
+  const bestSub = products.map((p) => quote(p, { mode: 'subscribe' })).filter(Boolean).sort((a, b) => b.savingPct - a.savingPct)[0];
+
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(null), 1600);
+    return () => clearTimeout(t);
+  }, [added]);
+
+  function add(p) {
+    cart.add(p.id, 1, `${p.name} (${p.pack_size} cans)`);
+    setAdded(p.id);
+  }
 
   return (
     <div className="order teaser">
       <p className="k">Performance energy · Citrus Blue · MRP {inr(MRP_PER_CAN)} per can</p>
       <h2>Transform, Citrus Blue</h2>
       <p className="lead">
-        330 ml, zero sugar, 100 mg caffeine with 100 mg L-Theanine. Packs of 6, 12 and 24{from ? `, from ${inr(Math.round(from.perCan))} per can` : ''}.
+        330 ml, zero sugar, 100 mg caffeine paired with 100 mg L-Theanine. Pick a pack{from != null ? `, from ${inr(Math.round(from))} per can` : ''}.
       </p>
 
-      <ul className="packlist" aria-label="Packs">
+      <div className="tpacks" role="list" aria-label="Packs">
         {products.map((p) => {
           const q = quote(p, { mode: 'once' });
+          const isAdded = added === p.id;
           return (
-            <li key={p.id}>
-              <div>
-                <b>{p.pack_size} cans</b>
-                <span className="muted">{q ? `${inr(q.price)} · ${inr(Math.round(q.perCan))} per can` : 'Price to be confirmed'}{p.badge ? ` · ${p.badge}` : ''}</span>
-              </div>
-              <button type="button" className="btn sm ghost-dark" disabled={!q} onClick={() => cart.add(p.id, 1, `${p.name} (${p.pack_size} cans)`)}>
-                Add to cart
+            <article key={p.id} role="listitem" className={`tpack ${p.badge ? 'best' : ''}`}>
+              {p.badge && <em className="badge">{p.badge}</em>}
+              <span className="cans"><b>{p.pack_size}</b> cans</span>
+              {q ? (
+                <>
+                  <span className="price">{inr(q.price)}</span>
+                  <span className="per">{inr(Math.round(q.perCan))} per can{q.saving > 0 && <i>Save {inr(q.saving)}</i>}</span>
+                </>
+              ) : (
+                <span className="price tbd">Coming soon</span>
+              )}
+              <button type="button" className={`add ${isAdded ? 'done' : ''}`} disabled={!q} onClick={() => add(p)} aria-live="polite">
+                {isAdded ? 'Added ✓' : 'Add to cart'}
               </button>
-            </li>
+            </article>
           );
         })}
-      </ul>
+      </div>
+
+      {bestSub && (
+        <Link href="/product" className="tsub">
+          <span><b>Subscribe &amp; save up to {Math.round(bestSub.savingPct)}%</b> · every 2 weeks or monthly, pause or cancel any time</span>
+          <i aria-hidden="true">→</i>
+        </Link>
+      )}
 
       <div className="cta2">
         <Link href="/product" className="btn lg">View product</Link>
         <Link href="/cart" className="btn lg ghost-dark">Go to cart{cart.count ? ` (${cart.count})` : ''}</Link>
       </div>
-      <p className="fine">Subscribe &amp; save, delivery details and secure Razorpay checkout are on the product page.</p>
+
+      <ul className="trust" aria-label="Why buy direct">
+        <li>{SHIPPING_INR ? `Delivery ${inr(SHIPPING_INR)}` : 'Free delivery across India'}</li>
+        <li>Secure Razorpay checkout</li>
+        <li>Ships from Ahmedabad, tracked</li>
+      </ul>
     </div>
   );
 }
