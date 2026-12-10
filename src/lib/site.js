@@ -109,7 +109,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classLis
 
 (() => {
 const nav = document.querySelector('nav.top.sn');
-const lightSecs = () => [...document.querySelectorAll('#hero, #session, #anyhour, #formula, #compare, #product, #site-footer')];
+const lightSecs = () => [...document.querySelectorAll('#hero, #session, #anyhour, #product, #site-footer')];
 function tone() { const y = scrollY + 40; let light = false; lightSecs().forEach(s => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) light = true; }); nav.classList.toggle('light', light); }
 addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 })();
