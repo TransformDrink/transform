@@ -974,3 +974,18 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (max-width:900px){.pdp-page .shot[data-wide]{aspect-ratio:16/10}.pdp-page .shot[data-wide] img{object-position:30% 50%}}
 
 @media (min-width:901px){.pdp-page .shot[data-wide] img{object-position:0% 50%}}
+
+/* Product details accordion */
+.pdp-faq{background:#07061c;color:#fff;padding-block:clamp(28px,4vw,56px) clamp(56px,8vw,110px)}
+.pdp-faq .wrap{max-width:860px}
+.pdp-faq details{border-top:1px solid rgba(255,255,255,.16)}
+.pdp-faq details:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+.pdp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-family:var(--display);font-weight:600;font-size:clamp(20px,2vw,26px);letter-spacing:-.01em}
+.pdp-faq summary::-webkit-details-marker{display:none}
+.pdp-faq summary i{position:relative;width:16px;height:16px;flex:none}
+.pdp-faq summary i::before,.pdp-faq summary i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:1.5px;background:currentColor;transition:transform .3s}
+.pdp-faq summary i::after{transform:rotate(90deg)}
+.pdp-faq details[open] summary i::after{transform:rotate(0)}
+.pdp-faq details p{margin:0;padding:0 48px 22px 0;font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.68);max-width:62ch}
+.pdp-faq details a{color:#9aa3ff}
+.pdp-page .pdp-info{display:none}
