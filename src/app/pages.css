@@ -328,7 +328,7 @@ nav.top .cartlink span{display:none}
 @media(max-width:560px){#buy .tpacks{grid-template-columns:1fr}#buy .tpack{grid-template-columns:auto 1fr auto;align-items:center;column-gap:14px;padding:16px 16px 16px 18px}#buy .tpack .cans b{font-size:32px;display:inline;margin-right:4px}#buy .tpack .price{margin:0;font-size:20px}#buy .tpack .per{grid-column:2}#buy .tpack .add{grid-column:3;grid-row:1/3;width:auto;margin:0;padding:10px 14px}#buy .tpack .badge{left:18px;transform:none}}
 
 /* ===== Premium palette pass: brand-indigo rhythm across the page ===== */
-:root{--navy:#07061A;--glow:#8E96FF;--ice-2:#E6E8FA;--tint:#F3F4FC}
+:root{--navy:#140F78;--glow:#C3C7FF;--ice-2:#E6E8FA;--tint:#F3F4FC}
 .btn{background:linear-gradient(180deg,#1B12C4,#11089B);border-color:#11089B;box-shadow:0 10px 24px -8px rgba(17,8,155,.55)}
 .btn:hover{background:linear-gradient(180deg,#2419D6,#140AA8)}
 .btn.ghost,.btn.ghost-dark,.btn.google,.btn.danger{background:transparent;box-shadow:none}
@@ -346,17 +346,17 @@ nav.top .cartlink span{display:none}
 #why article:hover{box-shadow:0 34px 60px -24px rgba(17,8,155,.32);border-color:rgba(17,8,155,.2)}
 
 /* Formula: deep navy with glow */
-#formula{background:radial-gradient(90% 70% at 8% 0%,rgba(27,18,196,.5),transparent 60%),radial-gradient(50% 50% at 100% 100%,rgba(142,150,255,.16),transparent 60%),var(--navy);color:#fff}
+#formula{background:radial-gradient(90% 70% at 8% 0%,rgba(43,32,224,.85),transparent 60%),radial-gradient(50% 50% at 100% 100%,rgba(142,150,255,.28),transparent 60%),var(--navy);color:#fff}
 #formula .head .k{color:var(--glow)}
 #formula .head h2{color:#fff}
-#formula .head p,#formula .note{color:rgba(255,255,255,.62)}
+#formula .head p,#formula .note{color:rgba(255,255,255,.72)}
 #formula .tabs{border-top-color:rgba(255,255,255,.24)}
-#formula .tabs button{color:rgba(255,255,255,.5);border-bottom-color:rgba(255,255,255,.12)}
+#formula .tabs button{color:rgba(255,255,255,.58);border-bottom-color:rgba(255,255,255,.12)}
 #formula .tabs button .a{color:rgba(255,255,255,.45)}
 #formula .tabs button:hover,#formula .tabs button[aria-selected="true"]{color:#fff}
 #formula .tabs button[aria-selected="true"] .a{color:var(--glow)}
 #formula .tabs button::before{background:var(--glow)}
-#formula .panel{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 40px 80px -30px rgba(0,0,0,.65)}
+#formula .panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 40px 80px -30px rgba(0,0,0,.65)}
 #formula .panel .bar{background:rgba(255,255,255,.12)}
 #formula .panel .bar i{background:var(--glow)}
 #formula .panel .role{color:rgba(255,255,255,.62)}
@@ -391,16 +391,16 @@ nav.top .cartlink span{display:none}
 #benefits li.on{background:linear-gradient(180deg,#EEF0FB,#fff);border-color:rgba(17,8,155,.28)}
 
 /* Compare: navy, Transform column lit */
-#compare{background:radial-gradient(70% 60% at 92% 8%,rgba(27,18,196,.38),transparent 60%),var(--navy);color:#fff}
+#compare{background:radial-gradient(70% 60% at 92% 8%,rgba(43,32,224,.8),transparent 60%),radial-gradient(50% 50% at 0% 100%,rgba(142,150,255,.22),transparent 60%),var(--navy);color:#fff}
 #compare .head h2{color:#fff}
-#compare .head p,#compare .note{color:rgba(255,255,255,.62)}
+#compare .head p,#compare .note{color:rgba(255,255,255,.72)}
 #compare table{border-top-color:rgba(255,255,255,.3)}
 #compare th,#compare td{border-bottom-color:rgba(255,255,255,.12)}
 #compare thead th{color:rgba(255,255,255,.5)}
 #compare thead th.t{color:var(--glow)}
 #compare tbody th{color:#fff}
-#compare td{color:rgba(255,255,255,.62)}
-#compare td.t{color:#fff;background:linear-gradient(to right,rgba(142,150,255,.18),rgba(142,150,255,0))}
+#compare td{color:rgba(255,255,255,.72)}
+#compare td.t{color:#fff;background:linear-gradient(to right,rgba(255,255,255,.12),rgba(255,255,255,0))}
 #compare td.t b{color:var(--glow)}
 @media (max-width:900px){
 #compare tr{border-bottom-color:rgba(255,255,255,.12)}
