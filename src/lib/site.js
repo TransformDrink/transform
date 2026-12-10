@@ -86,8 +86,9 @@ function parallax() { const r = ph.getBoundingClientRect(); const t = clamp((H -
 const bans = [...document.querySelectorAll('.banner')].map(b => ({ el: b, img: b.querySelector('img') }));
 const pc = document.querySelector('#product .canwrap'), ps = document.getElementById('product');
 function banners() {
+  if (innerWidth <= 900) return;
   if (reduce) return;
-  bans.forEach(({ el, img }) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; const t = clamp((H - r.top) / (H + r.height), 0, 1); img.style.transform = `scale(1.12) translateY(${lerp(-4, 4, t)}%)`; });
+  bans.forEach(({ el, img }) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; const t = clamp((H - r.top) / (H + r.height), 0, 1); img.style.transform = `scale(1.04) translateY(${lerp(-1.5, 1.5, t)}%)`; });
   const r = ps.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && innerWidth > 900) { const t = clamp((H - r.top) / (H + r.height), 0, 1); pc.style.transform = `translateY(calc(-50% + ${lerp(-40, 40, t)}px)) rotate(${lerp(18, 8, t)}deg)`; }
 }
 const extra = () => { parallax(); manifesto(); benefits(); banners(); };

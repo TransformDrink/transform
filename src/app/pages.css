@@ -438,3 +438,17 @@ footer#site-footer .ft-contact li{display:flex;align-items:center;gap:10px}
 footer#site-footer .ft-contact a{display:inline-flex;align-items:center;gap:10px}
 footer#site-footer .ft-contact svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 footer#site-footer .ft-contact a:hover svg{opacity:1}
+
+/* Banners: show the whole frame instead of a zoomed, top-anchored crop */
+.banner{min-height:0;max-height:none;aspect-ratio:1672/941}
+.banner .ph img{transform:scale(1.04);object-position:50% 50%}
+#session .ph img,#anyhour .ph img{object-position:50% 50%}
+#session::after,#anyhour::after{background:linear-gradient(to top,rgba(10,8,20,.6) 0%,rgba(10,8,20,.22) 40%,rgba(10,8,20,.04) 100%)}
+#why .cards article:first-child .ph img{object-position:86% 50%}
+@media (max-width:900px){
+.banner{aspect-ratio:auto;min-height:0;display:block;background:var(--navy)}
+.banner .ph{position:relative;inset:auto;aspect-ratio:1672/941;clip-path:none}
+.banner .ph img{transform:none!important;object-position:50% 50%}
+.banner::after{display:none}
+.banner .wrap{position:relative;padding-block:28px 44px}
+}
