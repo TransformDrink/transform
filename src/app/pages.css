@@ -505,3 +505,9 @@ footer#site-footer .ft-contact a:hover svg{opacity:1}
 @media (min-width:1200px){
 .prose p,.prose li{font-size:18px}
 }
+
+/* Phone/tablet nav: solid white bar once scrolled past the hero, white tone only over dark sections */
+@media (max-width:900px){
+nav.top.sn.solid:not(.light){background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 1px 0 var(--hair)!important}
+nav.top.sn.solid{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
+}
