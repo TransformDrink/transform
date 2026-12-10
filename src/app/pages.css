@@ -618,3 +618,10 @@ nav.top.sn.solid:not(.light){background:rgba(255,255,255,.96)!important;-webkit-
 #story .chapter.left .wrap,#story .chapter.right .wrap{padding-top:calc(68px + env(safe-area-inset-top,0px))}
 #story .copy .list li{padding-block:7px}
 }
+
+/* Mobile menu: fits every phone height, one line per link, scrolls if needed */
+#menu.sn{justify-content:flex-start;padding:calc(88px + env(safe-area-inset-top,0px)) var(--gutter) calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;height:100dvh}
+#menu.sn a{font-size:clamp(28px,min(10vw,6.2svh),64px);line-height:1;padding:clamp(8px,1.4svh,14px) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu.sn a.btn,#menu.sn .btn.w{margin-top:auto;padding-top:18px;padding-bottom:18px;align-self:stretch;font-size:16px;line-height:normal;white-space:normal}
+#menu.sn .btn.w{margin-top:22px}
+@media (max-height:640px){#menu.sn a{font-size:clamp(24px,5.4svh,40px)}}
