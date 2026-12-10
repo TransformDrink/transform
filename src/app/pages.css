@@ -326,3 +326,115 @@ nav.top .cartlink span{display:none}
 #buy .trust li{display:flex;align-items:center;gap:6px}
 #buy .trust li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:.7}
 @media(max-width:560px){#buy .tpacks{grid-template-columns:1fr}#buy .tpack{grid-template-columns:auto 1fr auto;align-items:center;column-gap:14px;padding:16px 16px 16px 18px}#buy .tpack .cans b{font-size:32px;display:inline;margin-right:4px}#buy .tpack .price{margin:0;font-size:20px}#buy .tpack .per{grid-column:2}#buy .tpack .add{grid-column:3;grid-row:1/3;width:auto;margin:0;padding:10px 14px}#buy .tpack .badge{left:18px;transform:none}}
+
+/* ===== Premium palette pass: brand-indigo rhythm across the page ===== */
+:root{--navy:#07061A;--glow:#8E96FF;--ice-2:#E6E8FA;--tint:#F3F4FC}
+.btn{background:linear-gradient(180deg,#1B12C4,#11089B);border-color:#11089B;box-shadow:0 10px 24px -8px rgba(17,8,155,.55)}
+.btn:hover{background:linear-gradient(180deg,#2419D6,#140AA8)}
+.btn.ghost,.btn.ghost-dark,.btn.google,.btn.danger{background:transparent;box-shadow:none}
+#product .btn{box-shadow:0 14px 30px -10px rgba(0,0,0,.4)}
+
+/* Story + home buy teaser */
+#story{background:linear-gradient(180deg,#fff 0%,var(--tint) 55%,#fff 100%)}
+#buy .stage{background:linear-gradient(160deg,#EEF0FB 0%,#DDE1F7 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+#buy .stage::before{display:none}
+#buy .tpack{box-shadow:0 1px 2px rgba(20,19,23,.04),0 14px 30px -20px rgba(17,8,155,.25)}
+
+/* Why: tinted band, white cards */
+#why{background:linear-gradient(180deg,#fff 0%,var(--tint) 100%)}
+#why article{background:#fff;border:1px solid rgba(17,8,155,.08);box-shadow:0 1px 2px rgba(20,19,23,.04),0 14px 30px -20px rgba(17,8,155,.22)}
+#why article:hover{box-shadow:0 34px 60px -24px rgba(17,8,155,.32);border-color:rgba(17,8,155,.2)}
+
+/* Formula: deep navy with glow */
+#formula{background:radial-gradient(90% 70% at 8% 0%,rgba(27,18,196,.5),transparent 60%),radial-gradient(50% 50% at 100% 100%,rgba(142,150,255,.16),transparent 60%),var(--navy);color:#fff}
+#formula .head .k{color:var(--glow)}
+#formula .head h2{color:#fff}
+#formula .head p,#formula .note{color:rgba(255,255,255,.62)}
+#formula .tabs{border-top-color:rgba(255,255,255,.24)}
+#formula .tabs button{color:rgba(255,255,255,.5);border-bottom-color:rgba(255,255,255,.12)}
+#formula .tabs button .a{color:rgba(255,255,255,.45)}
+#formula .tabs button:hover,#formula .tabs button[aria-selected="true"]{color:#fff}
+#formula .tabs button[aria-selected="true"] .a{color:var(--glow)}
+#formula .tabs button::before{background:var(--glow)}
+#formula .panel{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 40px 80px -30px rgba(0,0,0,.65)}
+#formula .panel .bar{background:rgba(255,255,255,.12)}
+#formula .panel .bar i{background:var(--glow)}
+#formula .panel .role{color:rgba(255,255,255,.62)}
+#formula .panel .role::before{background:var(--glow)}
+#formula .panel .big{color:#fff;background:linear-gradient(135deg,#fff 35%,var(--glow) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#formula .panel .big small{-webkit-text-fill-color:rgba(255,255,255,.6)}
+#formula .panel h3{color:#fff}
+#formula .panel p{color:rgba(255,255,255,.7)}
+#formula .panel p.fn{color:rgba(255,255,255,.86);border-top-color:rgba(255,255,255,.14)}
+#formula .panel .ghost{opacity:.14;filter:none}
+#formula .also{border-top-color:rgba(255,255,255,.24)}
+#formula .also div{color:rgba(255,255,255,.55)}
+#formula .also b{color:#fff}
+@media (max-width:900px){
+#formula .tabs button{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+#formula .tabs button[aria-selected="true"]{border-color:var(--glow);background:rgba(142,150,255,.16)}
+}
+
+/* Versus: "Do something" card in brand indigo */
+#versus{background:linear-gradient(180deg,var(--tint),var(--ice-2))}
+#versus .side{box-shadow:0 1px 2px rgba(20,19,23,.04),0 24px 50px -30px rgba(17,8,155,.3)}
+#versus .side.us{background:linear-gradient(160deg,#1B12C4 0%,#0C0670 100%);color:#fff;box-shadow:0 40px 80px -30px rgba(17,8,155,.65)}
+#versus .side.us .k{color:rgba(255,255,255,.62)}
+#versus .side.us h3{color:#fff}
+#versus .side.us li{color:rgba(255,255,255,.92);border-top-color:rgba(255,255,255,.16)}
+#versus .side.us li i{background:#fff;color:var(--blue)}
+
+/* Benefits: tinted band, white cards */
+#benefits{background:linear-gradient(180deg,#fff,var(--tint))}
+#benefits li{background:#fff;border:1px solid rgba(17,8,155,.08);border-radius:14px;box-shadow:0 1px 2px rgba(20,19,23,.04),0 14px 30px -20px rgba(17,8,155,.22)}
+#benefits li i{color:var(--blue);font-weight:600}
+#benefits li.on{background:linear-gradient(180deg,#EEF0FB,#fff);border-color:rgba(17,8,155,.28)}
+
+/* Compare: navy, Transform column lit */
+#compare{background:radial-gradient(70% 60% at 92% 8%,rgba(27,18,196,.38),transparent 60%),var(--navy);color:#fff}
+#compare .head h2{color:#fff}
+#compare .head p,#compare .note{color:rgba(255,255,255,.62)}
+#compare table{border-top-color:rgba(255,255,255,.3)}
+#compare th,#compare td{border-bottom-color:rgba(255,255,255,.12)}
+#compare thead th{color:rgba(255,255,255,.5)}
+#compare thead th.t{color:var(--glow)}
+#compare tbody th{color:#fff}
+#compare td{color:rgba(255,255,255,.62)}
+#compare td.t{color:#fff;background:linear-gradient(to right,rgba(142,150,255,.18),rgba(142,150,255,0))}
+#compare td.t b{color:var(--glow)}
+@media (max-width:900px){
+#compare tr{border-bottom-color:rgba(255,255,255,.12)}
+#compare td::before{color:rgba(255,255,255,.5)}
+#compare td.t{background:none}
+}
+
+/* Product: richer indigo */
+#product{background:radial-gradient(80% 70% at 15% 20%,#1F16D0,transparent 60%),radial-gradient(50% 60% at 92% 92%,rgba(142,150,255,.4),transparent 60%),var(--blue)}
+
+/* Athletes */
+#athletes .strip{background:linear-gradient(90deg,var(--tint),#fff);border:1px solid rgba(17,8,155,.08);border-radius:12px;padding:18px 22px}
+#athletes .card.join{background:linear-gradient(160deg,#EEF0FB,#DDE1F7)}
+
+/* FAQ: tinted band, card accordions */
+#faq{background:linear-gradient(180deg,#fff,var(--tint))}
+#faq .list{border-top:0;display:grid;gap:10px}
+#faq details{background:#fff;border:1px solid rgba(17,8,155,.08);border-radius:12px;padding:0 22px;box-shadow:0 10px 30px -24px rgba(17,8,155,.25);transition:border-color .2s,box-shadow .2s}
+#faq details[open]{border-color:rgba(17,8,155,.28);box-shadow:0 22px 44px -24px rgba(17,8,155,.32)}
+#faq summary{padding:18px 0}
+#faq .a p{padding:0 40px 20px 0}
+.faq-list{border-top:0;display:grid;gap:10px}
+.faq-list details{background:#fff;border:1px solid rgba(17,8,155,.08);border-radius:12px;padding:0 22px;box-shadow:0 10px 30px -24px rgba(17,8,155,.25)}
+.faq-list details[open]{border-color:rgba(17,8,155,.28)}
+.faq-list summary::after{right:0}
+.prose-sec{background:linear-gradient(180deg,#fff,var(--tint))}
+
+/* Product page, cart, dashboard: soft indigo wash instead of flat grey */
+.pdp-page,.cart-page,.dash{background:radial-gradient(60% 40% at 85% 0%,rgba(27,18,196,.12),transparent 60%),linear-gradient(180deg,var(--tint),#fff 70%)}
+.pdp-page #buy{background:transparent}
+.cart-wrap .order.checkout,.cart-wrap .order{box-shadow:0 1px 2px rgba(20,19,23,.04),0 24px 50px -30px rgba(17,8,155,.3)}
+
+/* Footer contact icons */
+footer#site-footer .ft-contact li{display:flex;align-items:center;gap:10px}
+footer#site-footer .ft-contact a{display:inline-flex;align-items:center;gap:10px}
+footer#site-footer .ft-contact svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+footer#site-footer .ft-contact a:hover svg{opacity:1}

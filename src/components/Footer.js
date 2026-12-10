@@ -46,9 +46,22 @@ export default function Footer() {
             zero sugar. 330 ml, Citrus Blue.
           </p>
           <ul className="ft-contact">
-            <li><a href="mailto:info@drinktransform.com">info@drinktransform.com</a></li>
-            <li><a href="https://www.instagram.com/drink_transform/" target="_blank" rel="noopener">Instagram · @drink_transform</a></li>
-            <li>Ahmedabad, India</li>
+            <li>
+              <a href="mailto:info@drinktransform.com">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+                info@drinktransform.com
+              </a>
+            </li>
+            <li>
+              <a href="https://www.instagram.com/drink_transform/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" /></svg>
+                @drink_transform
+              </a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+              Ahmedabad, India
+            </li>
           </ul>
         </div>
 
