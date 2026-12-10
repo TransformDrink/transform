@@ -20,7 +20,7 @@ const poses = [
   { x: -.16, y: 0,    s: 1.05, rz: -10 }, // buy: resolved at runtime to the product stage
   { x: -.16, y: 0,    s: 1.05, rz: -10 },
 ];
-const phone = matchMedia('(max-width:900px)').matches, buyEl = document.getElementById('buy');
+const phone = matchMedia('(max-width:900px)').matches, buyEl = document.getElementById('buy'), pinEl = document.querySelector('#canstage .pin');
 if (phone) { // phone: text sits on top, can rides in the lower third
   poses[0] = { x: .16, y: .22, s: 1, rz: 8 };
   poses[1] = { x: -.16, y: .22, s: 1, rz: -10 };
@@ -29,7 +29,8 @@ const stageImg = document.querySelector('#buy .stage img'), canEl = document.get
 function stagePose() { // where the can must sit to land on the product stage, in the stage's own frame
   const ir = stageImg.getBoundingClientRect(), pr = document.querySelector('#canstage .pin').getBoundingClientRect(), cr = canEl.getBoundingClientRect();
   const baseW = parseFloat(getComputedStyle(canEl).width) || cr.width;
-  return { x: (ir.left + ir.width / 2 - (pr.left + pr.width / 2)) / W, y: (ir.top + ir.height / 2 - (pr.top + pr.height / 2)) / H, s: ir.height / (baseW * 1200 / 461), rz: 0 };
+  const Hn = phone ? (pinEl.offsetHeight || H) : H;
+  return { x: (ir.left + ir.width / 2 - (pr.left + pr.width / 2)) / W, y: (ir.top + ir.height / 2 - (pr.top + pr.height / 2)) / Hn, s: ir.height / (baseW * 1200 / 461), rz: 0 };
 }
 let W = innerWidth, H = innerHeight;
 function frame() {
@@ -37,14 +38,15 @@ function frame() {
   let x, y, s, rz, p;
   if (phone) { // phone: same journey as desktop, but the pin ends when the product stage is centred; then the static stage can takes over
     const sr = stageImg.closest('.stage').getBoundingClientRect();
-    const total = Math.max(1, (sr.top - r.top) + sr.height / 2 - H / 2);
+    const Hp = pinEl.offsetHeight || H; // the pinned frame is 100svh; innerHeight grows when the phone's address bar hides
+    const total = Math.max(1, (sr.top - r.top) + sr.height / 2 - Hp / 2);
     p = clamp(-r.top / total, 0, 1);
     const stops = [0, .5, 1, 1.0001];
     if (p > stops[1]) poses[2] = stagePose();
     let i = 0; while (i < stops.length - 2 && p > stops[i + 1]) i++;
     const t = ease(clamp((p - stops[i]) / (stops[i + 1] - stops[i]), 0, 1));
     const a = poses[i], b = poses[i + 1];
-    x = lerp(a.x, b.x, t) * W; y = lerp(a.y, b.y, t) * H; s = lerp(a.s, b.s, t); rz = lerp(a.rz, b.rz, t);
+    x = lerp(a.x, b.x, t) * W; y = lerp(a.y, b.y, t) * Hp; s = lerp(a.s, b.s, t); rz = lerp(a.rz, b.rz, t);
     const landed = -r.top >= total - 1;
     can.style.opacity = landed || r.top > H * .85 ? 0 : 1;
     stageImg.style.opacity = landed ? 1 : 0;

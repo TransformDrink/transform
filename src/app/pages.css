@@ -496,8 +496,8 @@ footer#site-footer .ft-contact a:hover svg{opacity:1}
 
 /* Phone: the pinned can lands on the buy stage, so hide the static stage can like on desktop */
 @media (max-width:900px){
-#story #buy .stage img{opacity:0;transition:none}
-#can{transition:none}
+#story #buy .stage img{opacity:0;transition:opacity .25s}
+#can{transition:opacity .35s}
 }
 /* About / inner prose pages: use more of the width on desktop */
 .prose{max-width:1120px}
