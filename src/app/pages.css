@@ -574,3 +574,10 @@ nav.top.sn.solid{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-b
 @media (max-width:560px){
 .ab-specs{gap:10px} .ab-specs div{padding:16px 14px} .ab-specs b{font-size:24px}
 }
+
+/* Phone hero: video only, buttons at the bottom; no headline or subtitle */
+@media (max-width:560px){
+#hero h1{display:none}
+#hero .wrap{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;padding-bottom:28px}
+#hero .side{margin-top:auto}
+}
