@@ -163,7 +163,7 @@ export function initCommon() {
     burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   }
-  const darkSecs = () => [...document.querySelectorAll('.phero, .auth, .pdp-page #buy, #site-footer')];
+  const darkSecs = () => [...document.querySelectorAll('.phero, .auth, #site-footer')];
   const tone = () => {
     const y = scrollY + 40; let light = false;
     darkSecs().forEach((s) => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) light = true; });

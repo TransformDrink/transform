@@ -11,7 +11,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 const SHOTS = [
-  { src: '/assets/can-wide.webp', alt: 'Transform Citrus Blue can on ice', label: 'Citrus Blue · 330 ml', tone: 'dark', wide: true },
+  { src: '/assets/can-wide-light.webp', alt: 'Transform Citrus Blue can on white marble', label: 'Citrus Blue · 330 ml', tone: 'light', wide: true },
 ];
 
 export default async function ProductPage() {
