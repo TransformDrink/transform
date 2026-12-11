@@ -21,12 +21,11 @@ export default function Hero() {
             <span className="ln">
               <em>{"the work"}</em>
             </span>
-            <small>{"Performance energy for athletes who train with intent"}</small>
+            <small>{"Performance energy for athletes who train with intent."}</small>
           </h1>
         </div>
         <div className="grid bottom">
           <div className="side">
-            <p>{"A ready-to-drink performance energy drink. 100 mg caffeine, 100 mg L-Theanine, zero sugar. Made for the moment you get ready, focus on your session and begin the work."}</p>
             <div className="ctas">
               <a className="btn lg" href="/product">{"Shop packs"}</a>
               <a className="btn lg ghost" href="#formula">{"What's in your can"}</a>

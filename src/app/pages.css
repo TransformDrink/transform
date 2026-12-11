@@ -1145,3 +1145,8 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (max-width:900px){#story #buy .stage img{opacity:1!important}}
 
 .order.v3 .rows{border-top:0;margin-top:4px}
+
+/* hero: headline + one line + CTAs only */
+#hero h1 small{max-width:26ch;font-size:clamp(16px,1.3vw,22px);font-weight:500;color:rgba(255,255,255,.85)}
+#hero .side{gap:0}
+#hero .ctas{margin-top:0}
