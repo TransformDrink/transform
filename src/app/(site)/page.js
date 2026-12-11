@@ -8,7 +8,6 @@ import Benefits from '@/components/Benefits';
 import Compare from '@/components/Compare';
 import Product from '@/components/Product';
 import Athletes from '@/components/Athletes';
-import AnyhourBanner from '@/components/AnyhourBanner';
 import Faq from '@/components/Faq';
 import { getProducts } from '@/lib/products';
 
@@ -30,7 +29,6 @@ export default async function Home() {
         <Compare />
         <Product />
         <Athletes />
-        <AnyhourBanner />
         <Faq />
       </main>
     </>
