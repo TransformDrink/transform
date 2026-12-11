@@ -1159,3 +1159,5 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 .pdp-page .shot[data-wide] img{width:118%;max-width:none;margin-left:-9%;object-position:0 50%}
 .pdp-page #buy{padding-top:calc(72px + env(safe-area-inset-top,0px))}
 }
+
+.pdp-page #buy .order.v3 h2{margin-top:0}

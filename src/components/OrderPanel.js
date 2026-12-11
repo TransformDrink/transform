@@ -59,7 +59,6 @@ export default function OrderPanel({ products }) {
 
   return (
     <form className="order v3" id="packform" noValidate aria-label="Order Transform" onSubmit={buyNow}>
-      <p className="k">Performance energy · 330 ml · Zero sugar</p>
       <h2>Citrus Blue</h2>
       <ul className="chips" aria-label="Highlights">
         <li>100 mg caffeine</li><li>100 mg L-Theanine</li><li>0 g sugar</li><li>Electrolytes</li>
