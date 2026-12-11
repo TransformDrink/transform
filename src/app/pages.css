@@ -1161,3 +1161,5 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 }
 
 .pdp-page #buy .order.v3 h2{margin-top:0}
+
+@media (max-width:900px){.pdp-page .pdp{gap:6px;min-height:0;align-items:start}.pdp-page #buy .order,.pdp-page #buy .order.v3{padding-top:0;align-self:start}.pdp-page .gallery{gap:0}.pdp-page #buy .order.v3 h2{margin-top:10px}}
