@@ -1153,3 +1153,9 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 
 /* mobile: crop the wide shot so the can sits centred */
 @media (max-width:900px){.pdp-page .shot[data-wide]{aspect-ratio:4/5}.pdp-page .shot[data-wide] img{object-position:4% 50%}}
+
+@media (max-width:900px){
+.pdp-page .shot[data-wide]{margin-inline:calc(-1 * (var(--gutter) + 16px));width:auto;border-radius:0;box-shadow:none;aspect-ratio:4/5}
+.pdp-page .shot[data-wide] img{width:118%;max-width:none;margin-left:-9%;object-position:0 50%}
+.pdp-page #buy{padding-top:calc(72px + env(safe-area-inset-top,0px))}
+}
