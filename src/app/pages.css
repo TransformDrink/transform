@@ -1150,3 +1150,6 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 #hero h1 small{max-width:26ch;font-size:clamp(16px,1.3vw,22px);font-weight:500;color:rgba(255,255,255,.85)}
 #hero .side{gap:0}
 #hero .ctas{margin-top:0}
+
+/* mobile: crop the wide shot so the can sits centred */
+@media (max-width:900px){.pdp-page .shot[data-wide]{aspect-ratio:4/5}.pdp-page .shot[data-wide] img{object-position:4% 50%}}
