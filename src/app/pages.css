@@ -1049,3 +1049,37 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 .pdp-page #buy .packs input:checked+span i{color:var(--muted)}
 .pdp-page #buy .packs input:checked+span strong{color:var(--blue)}
 .pdp-page #buy .packs input:checked+span small{color:#1a7f37}
+
+/* ===== Order panel v2 ===== */
+.pdp-page #buy .order.v2{gap:16px}
+.pdp-page #buy .order.v2 h2{font-size:clamp(48px,5vw,80px);margin-top:-8px;line-height:.9}
+.order.v2 .chips{list-style:none;margin:-4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.order.v2 .chips li{font-size:12.5px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--hair);color:var(--muted)}
+.order.v2 .pricebox{display:grid;gap:4px;padding:16px 0 18px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-top:6px}
+.order.v2 .pricebox .now{font-family:var(--display);font-weight:600;font-size:40px;line-height:1;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.order.v2 .pricebox .now u{text-decoration:none;font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+.order.v2 .pricebox .was{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.order.v2 .pricebox .was em{font-style:normal;font-weight:600;font-size:12px;color:#1a7f37;background:#E6F4EA;padding:3px 8px;border-radius:999px}
+.order.v2 .pricebox .per{font-size:13px;color:var(--muted)}
+.pdp-page #buy .order.v2 .packs{margin-top:2px}
+.pdp-page #buy .order.v2 .packs span{padding:14px 10px 12px;gap:1px}
+.pdp-page #buy .order.v2 .packs span b{font-size:28px}
+.pdp-page #buy .order.v2 .packs span strong{font-family:var(--body);font-weight:500;font-size:13px;margin-top:6px}
+.pdp-page #buy .order.v2 .packs span strong small{font-weight:400;color:var(--muted)}
+.order.v2 .modeseg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:#EEEEF2;gap:4px}
+.order.v2 .modeseg label{position:relative;cursor:pointer}
+.order.v2 .modeseg input{position:absolute;inset:0;opacity:0;margin:0}
+.order.v2 .modeseg span{display:flex;justify-content:center;align-items:center;gap:6px;padding:11px 10px;border-radius:7px;font-size:14px;font-weight:500;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+.order.v2 .modeseg span b{font-weight:600;color:#1a7f37}
+.order.v2 .modeseg label.on span{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,19,23,.12)}
+.order.v2 .modeseg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.pdp-page #buy .order.v2 .freq{margin-top:-6px}
+.order.v2 .buyrow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch;margin-top:4px}
+.pdp-page #buy .order.v2 .qty{grid-template-columns:40px 44px 40px;border-radius:8px}
+.pdp-page #buy .order.v2 .qty button{height:100%;min-height:52px}
+.pdp-page #buy .order.v2 .buyrow .btn.lg{width:100%;padding:16px 20px;font-size:15.5px;border-radius:8px}
+.pdp-page #buy .order.v2 .addcart{padding:13px 20px;font-size:14px;border-radius:8px;background:#fff}
+.pdp-page #buy .order.v2 .trust{margin:0;padding:12px 0 0;border-top:0;gap:8px 18px;font-size:12.5px}
+.pdp-page #buy .order.v2 .terms{margin:0;font-size:12.5px;line-height:1.5}
+.pdp-page #buy .order.v2 .pdp-faq{padding-top:0;margin-top:4px}
+@media (max-width:900px){.pdp-page #buy .order.v2 h2{font-size:52px}.order.v2 .pricebox .now{font-size:34px}}
