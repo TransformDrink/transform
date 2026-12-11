@@ -1168,3 +1168,45 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 
 /* desktop: cap the story can by viewport height so it never clips */
 @media (min-width:901px){#can{width:min(24vw,290px,calc(56svh * 0.384))}#canshadow{width:min(30vw,340px,calc(56svh * 0.45))}}
+
+/* ===== Athletes v2: accordion strip ===== */
+#athletes.v2{padding-block:clamp(90px,12vh,150px);background:#fff}
+#athletes.v2 .head{grid-column:auto;display:block;margin-bottom:clamp(28px,4vw,44px)}
+#athletes.v2 .head .k{display:block;margin-bottom:10px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+#athletes.v2 .head h2{font-size:clamp(44px,5.4vw,84px);max-width:14ch}
+#athletes.v2 .roster2{display:flex;gap:8px;height:min(70vh,620px)}
+#athletes.v2 .ath2{position:relative;flex:1;min-width:0;border-radius:12px;overflow:hidden;background:#141317;color:#fff;text-decoration:none;isolation:isolate;transition:flex .6s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+#athletes.v2 .ath2.on{flex:2.8}
+#athletes.v2 .ath2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(1) contrast(1.05);transform:scale(1.04);transition:filter .5s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#athletes.v2 .ath2.on img{filter:none;transform:scale(1)}
+#athletes.v2 .ath2::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,8,20,.85) 0%,rgba(10,8,20,.25) 45%,transparent 100%)}
+#athletes.v2 .ath2 .num{position:absolute;top:18px;right:18px;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.7)}
+#athletes.v2 .ath2 .sport{position:absolute;top:18px;left:18px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#fff;writing-mode:vertical-rl;opacity:.85}
+#athletes.v2 .ath2.on .sport{writing-mode:horizontal-tb;background:#fff;color:var(--blue);padding:6px 10px;border-radius:999px;opacity:1}
+#athletes.v2 .ath2 .t{position:absolute;left:18px;right:18px;bottom:18px;display:grid;gap:4px}
+#athletes.v2 .ath2 .t b{font-family:var(--display);font-weight:600;font-size:clamp(22px,2vw,30px);line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#athletes.v2 .ath2.on .t b{font-size:clamp(32px,3.4vw,52px);white-space:normal}
+#athletes.v2 .ath2 .t i{font-style:normal;font-size:13.5px;color:rgba(255,255,255,.75);opacity:0;max-height:0;transition:opacity .4s .15s,max-height .4s}
+#athletes.v2 .ath2.on .t i{opacity:1;max-height:40px}
+#athletes.v2 .ath2:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#athletes.v2 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
+#athletes.v2 .foot p{margin:0;font-size:15px;color:var(--muted);max-width:56ch}
+#athletes.v2 .foot a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap;border-bottom:1px solid var(--ink);padding-bottom:2px}
+@media (max-width:900px){
+#athletes.v2 .roster2{flex-direction:column;height:auto;gap:8px}
+#athletes.v2 .ath2{flex:none;height:88px;transition:height .5s cubic-bezier(.2,.7,.2,1)}
+#athletes.v2 .ath2.on{flex:none;height:min(62vh,440px)}
+#athletes.v2 .ath2 .sport{writing-mode:horizontal-tb}
+#athletes.v2 .ath2 .t{bottom:14px;left:16px;right:16px}
+#athletes.v2 .ath2:not(.on) .t b{font-size:22px}
+#athletes.v2 .ath2 .num{top:14px;right:16px}
+#athletes.v2 .foot{flex-direction:column;align-items:flex-start;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){#athletes.v2 .ath2,#athletes.v2 .ath2 img{transition:none}}
+
+#athletes.v2 .roster2{padding:0;margin:0;border:0;justify-content:flex-start}
+#athletes.v2 .ath2 .t b,#athletes.v2 .ath2 .num{color:#fff}
+#athletes.v2 .ath2 .t i{color:rgba(255,255,255,.78)}
+@media (max-width:900px){#athletes.v2 .ath2:not(.on) .t{bottom:12px}#athletes.v2 .ath2:not(.on) .t b{font-size:18px;font-weight:500}#athletes.v2 .ath2:not(.on) .sport{top:12px;left:16px;font-size:12px}}
+
+@media (min-width:901px){#athletes.v2 .ath2 .t{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .5s}#athletes.v2 .ath2.on .t{opacity:1;transform:none;transition-delay:.15s}}
