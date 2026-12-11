@@ -61,7 +61,6 @@ export default function OrderPanel({ products }) {
     <form className="order" id="packform" noValidate aria-label="Order Transform" onSubmit={buyNow}>
       <p className="k">Performance energy · Citrus Blue · MRP {money(MRP_PER_CAN)} per can</p>
       <h2>Choose your pack</h2>
-      <p className="lead">Citrus Blue, 330 ml, zero sugar. Pick a pack size for your training routine.</p>
       <fieldset className="packs">
         <legend>Pack size</legend>
         {products.map((p) => {
