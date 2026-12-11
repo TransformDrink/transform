@@ -17,7 +17,7 @@ export default function Versus() {
             <span className="k">{"Most energy drinks"}</span>
             <h3>
               {"Feel"}
-              <br />
+              <br className="br-d" />
               {"something"}
             </h3>
             <ul>
@@ -44,7 +44,7 @@ export default function Versus() {
             <span className="k">{"Transform"}</span>
             <h3>
               {"Do"}
-              <br />
+              <br className="br-d" />
               {"something"}
             </h3>
             <ul>

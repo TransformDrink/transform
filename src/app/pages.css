@@ -1323,3 +1323,5 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (min-width:901px){.pane{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}.hz-ui{bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 var(--gutter) env(safe-area-inset-bottom,0px);align-items:center;background:#fff;border-top:1px solid var(--hair)}.hz-ui .bar{top:-1px;bottom:auto}.pane .ph figcaption{bottom:22px}.pane .copy{padding-bottom:40px}}
 
 @media (max-width:900px){.hide-m{display:none!important}}
+
+@media (max-width:900px){#versus .side h3 .br-d,#versus .side h3 br{display:none}#versus .side h3{font-size:clamp(34px,10vw,48px);white-space:nowrap}}
