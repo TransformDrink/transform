@@ -1143,3 +1143,5 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (max-width:900px){.pdp-page #buy .order.v3 h2{font-size:52px}.order.v3 .row .nm b{font-size:20px}.order.v3 .row .pr b{font-size:20px}}
 /* home mobile: product stage can visible without the scroll story */
 @media (max-width:900px){#story #buy .stage img{opacity:1!important}}
+
+.order.v3 .rows{border-top:0;margin-top:4px}
