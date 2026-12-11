@@ -1165,3 +1165,6 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (max-width:900px){.pdp-page .pdp{gap:6px;min-height:0;align-items:start}.pdp-page #buy .order,.pdp-page #buy .order.v3{padding-top:0;align-self:start}.pdp-page .gallery{gap:0}.pdp-page #buy .order.v3 h2{margin-top:10px}}
 
 @media (max-width:900px){.pdp-page #buy .pdp{gap:4px}.pdp-page #buy .order,.pdp-page #buy .order.v3{margin-top:0}}
+
+/* desktop: cap the story can by viewport height so it never clips */
+@media (min-width:901px){#can{width:min(24vw,290px,calc(56svh * 0.384))}#canshadow{width:min(30vw,340px,calc(56svh * 0.45))}}
