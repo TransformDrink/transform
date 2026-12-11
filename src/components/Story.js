@@ -11,6 +11,21 @@ export default function Story({ products = [] }) {
           </div>
         </div>
       </div>
+      <section id="story-m" aria-label="The story">
+        <div className="sm-hero">
+          <img src="/assets/can-gym.webp" alt="" loading="lazy" width="832" height="1248" />
+          <div className="t">
+            <span className="k">{"The session"}</span>
+            <h2>{"Built for the work before the win"}</h2>
+          </div>
+        </div>
+        <ol className="sm-steps">
+          <li><b>{"01"}</b><div><h3>{"Made for the moment before training"}</h3><p>{"A ready-to-drink performance energy drink for the moment you get ready, focus on your session and begin the work."}</p></div></li>
+          <li><b>{"02"}</b><div><h3>{"Focused, not wired"}</h3><p>{"100 mg caffeine paired 1:1 with 100 mg L-Theanine. Steady energy for the session, no spike-and-crash."}</p></div></li>
+          <li><b>{"03"}</b><div><h3>{"A formula with purpose"}</h3><p>{"Six performance ingredients and essential electrolytes, every quantity on the label. 330 ml. Zero sugar."}</p></div></li>
+          <li><b>{"04"}</b><div><h3>{"Made for athletes"}</h3><p>{"For people who train with intent: in the gym, on the track, on the court, or wherever they put in the work."}</p></div></li>
+        </ol>
+      </section>
       <section className="chapter left fade" id="before">
         <div className="wrap">
           <div className="grid">

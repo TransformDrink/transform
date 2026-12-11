@@ -1,6 +1,8 @@
 import Lenis from '@studio-freight/lenis';
 
+function initStoryM() { const items = document.querySelectorAll('#story-m .sm-steps li'); if (!items.length) return; if (!('IntersectionObserver' in window)) { items.forEach((i) => i.classList.add('in')); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' }); items.forEach((i) => io.observe(i)); }
 export function initSite() {
+  initStoryM();
 (() => {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nav = document.querySelector('nav.top');

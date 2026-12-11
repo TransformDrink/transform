@@ -58,53 +58,36 @@ export default function OrderPanel({ products }) {
   }
 
   return (
-    <form className="order v2" id="packform" noValidate aria-label="Order Transform" onSubmit={buyNow}>
+    <form className="order v3" id="packform" noValidate aria-label="Order Transform" onSubmit={buyNow}>
       <p className="k">Performance energy · 330 ml · Zero sugar</p>
       <h2>Citrus Blue</h2>
       <ul className="chips" aria-label="Highlights">
         <li>100 mg caffeine</li><li>100 mg L-Theanine</li><li>0 g sugar</li><li>Electrolytes</li>
       </ul>
 
-      {q && (
-        <div className="pricebox">
-          <div className="now">{money(q.price)}{effectiveMode === 'subscribe' && <u>/ delivery</u>}</div>
-          <div className="was"><s>MRP {money(q.mrp)}</s><em>Save {q.savingPct}%</em></div>
-          <div className="per">{money(q.perCan)} per can · {product.pack_size} cans</div>
-        </div>
-      )}
-
-      <fieldset className="packs">
-        <legend>Pack size</legend>
+      <fieldset className="rows">
+        <legend className="sr">Pack size</legend>
         {products.map((p) => {
           const pq = quote(p, { mode: effectiveMode === 'subscribe' && p.sub_price_inr ? 'subscribe' : 'once', qty: 1 });
           return (
-            <label key={p.id} className={p.badge ? 'best' : ''}>
+            <label key={p.id} className={`row ${productId === p.id ? 'on' : ''}`}>
               <input type="radio" name="pack" value={p.id} checked={productId === p.id} onChange={() => setProductId(p.id)} />
-              <span>
-                {p.badge && <em className="badge">{p.badge}</em>}
-                <b>{p.pack_size}</b>
-                <i>cans</i>
-                {pq && <strong>{money(pq.perCan)} <small>/ can</small></strong>}
-              </span>
+              <i aria-hidden="true" />
+              <span className="nm"><b>{p.pack_size} cans{p.badge && <em className="tag">{p.badge}</em>}</b>{pq && <small>{money(pq.perCan)} per can</small>}</span>
+              {pq && <span className="pr"><b>{money(pq.price)}</b><small>MRP {money(pq.mrp)}</small></span>}
             </label>
           );
         })}
+        {once && canSubscribe && sub && (
+          <label className="row sw">
+            <input type="checkbox" checked={effectiveMode === 'subscribe'} onChange={(e) => setMode(e.target.checked ? 'subscribe' : 'once')} />
+            <span className="nm"><b>Subscribe &amp; save {Math.round(((once.price - sub.price) / once.price) * 100)}%</b><small>{effectiveMode === 'subscribe' ? `${INTERVAL_LABEL[activeInterval] || `Every ${activeInterval} days`} · skip, pause or cancel anytime` : 'Monthly delivery · skip, pause or cancel anytime'}</small></span>
+            <span className="toggle" aria-hidden="true" />
+          </label>
+        )}
       </fieldset>
 
-      {once && canSubscribe && sub && (
-        <div className="modeseg" role="radiogroup" aria-label="Purchase type">
-          <label className={effectiveMode === 'once' ? 'on' : ''}>
-            <input type="radio" name="mode" value="once" checked={effectiveMode === 'once'} onChange={() => setMode('once')} />
-            <span>One-time</span>
-          </label>
-          <label className={effectiveMode === 'subscribe' ? 'on' : ''}>
-            <input type="radio" name="mode" value="subscribe" checked={effectiveMode === 'subscribe'} onChange={() => setMode('subscribe')} />
-            <span>Subscribe &amp; save <b>{Math.round(((once.price - sub.price) / once.price) * 100)}%</b></span>
-          </label>
-        </div>
-      )}
-
-      {effectiveMode === 'subscribe' && (
+      {effectiveMode === 'subscribe' && allowedIntervals.length > 1 && (
         <div className="freq">
           <span>Deliver</span>
           <div className="seg">
@@ -126,12 +109,8 @@ export default function OrderPanel({ products }) {
         </button>
       </div>
       {effectiveMode === 'once' && once && (
-        <button type="button" className="btn lg ghost-dark addcart" onClick={addToCart}>Add to cart</button>
+        <button type="button" className="linkbtn" onClick={addToCart}>Add to cart instead</button>
       )}
-
-      <ul className="trust">
-        <li>Ships from Ahmedabad</li><li>Secure Razorpay checkout</li><li>{effectiveMode === 'subscribe' ? 'Skip, pause or cancel anytime' : 'Easy replacements'}</li>
-      </ul>
 
       {effectiveMode === 'subscribe' && q && (
         <p className="terms">
