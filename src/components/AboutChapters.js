@@ -29,6 +29,7 @@ export default function AboutChapters({ chapters }) {
       if (a !== active) {
         active = a;
         panes.forEach((p, i) => p.classList.toggle('on', i === a));
+        w.querySelectorAll('.toc li').forEach((li, i) => li.classList.toggle('on', i === a));
         if (idx.current) idx.current.textContent = `${String(a + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
       }
       if (bar.current) bar.current.style.transform = `scaleX(${(1 / n) + cur * (1 - 1 / n)})`;
@@ -46,14 +47,18 @@ export default function AboutChapters({ chapters }) {
     <div className="hz-wrap" ref={wrap} style={{ '--n': chapters.length }}>
       <div className="hz">
         <div className="hz-ui" aria-hidden="true">
-          <span className="idx" ref={idx}>{`01 / ${String(chapters.length).padStart(2, '0')}`}</span>
           <span className="bar"><i ref={bar} /></span>
+          <ol className="toc">
+            {chapters.map((c, i) => <li key={i}><span>{String(i + 1).padStart(2, '0')}</span>{c.kick}</li>)}
+          </ol>
+          <span className="idx" ref={idx}>{`01 / ${String(chapters.length).padStart(2, '0')}`}</span>
         </div>
         <div className="trk" ref={track}>
           {chapters.map((c, i) => (
             <section className={`pane ${c.tone || ''} ${c.flip ? 'flip' : ''}`} key={i} aria-label={c.title}>
+              <span className="ghost" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div className="copy">
-                <span className="n">{String(i + 1).padStart(2, '0')} · {c.kick}</span>
+                <span className="n">{c.kick}</span>
                 <h2>{c.title}</h2>
                 <p>{c.body}</p>
                 {c.facts && (

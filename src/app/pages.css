@@ -1267,3 +1267,57 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 
 .ab-hero h1{max-width:12ch}
 .pane h2{max-width:14ch}
+
+/* ===== About v2 — premium pass ===== */
+.ab-hero{padding-bottom:clamp(40px,7vh,80px)}
+.ab-hero .kick{display:inline-flex;align-items:center;gap:10px}
+.ab-hero .kick::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.ab-hero h1{font-size:clamp(56px,9vw,150px);max-width:11ch}
+.ab-hero .lead{margin-top:28px;max-width:46ch}
+.ab-hero .scroll-hint{margin-top:40px;color:var(--ink);display:inline-flex;align-items:center;gap:12px}
+.ab-hero .scroll-hint::after{content:"";width:48px;height:1px;background:var(--ink)}
+.hz{background:#fff}
+.hz-ui{top:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:var(--gutter);right:var(--gutter);mix-blend-mode:normal;color:var(--ink);display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px}
+.hz-ui .bar{position:absolute;left:0;right:0;top:auto;bottom:-14px;width:auto;height:1px;background:var(--hair);border-radius:0}
+.hz-ui .bar i{background:var(--ink);transform-origin:left}
+.hz-ui .toc{list-style:none;margin:0;padding:0;display:flex;gap:26px}
+.hz-ui .toc li{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(20,19,23,.35);transition:color .3s}
+.hz-ui .toc li span{font-size:11px;letter-spacing:.08em}
+.hz-ui .toc li.on{color:var(--ink)}
+.hz-ui .idx{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;color:var(--muted);font-variant-numeric:tabular-nums}
+.pane{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:0;align-items:stretch;overflow:hidden}
+.pane .ghost{position:absolute;left:calc(var(--gutter) - .04em);top:calc(72px + env(safe-area-inset-top,0px));font-family:var(--display);font-weight:700;font-size:clamp(160px,22vw,320px);line-height:.8;letter-spacing:-.04em;color:#F1F1F4;z-index:0;pointer-events:none;user-select:none}
+.pane.flip .ghost{left:auto;right:calc(var(--gutter) - .04em)}
+.pane .copy{position:relative;z-index:1;align-self:center;padding:calc(120px + env(safe-area-inset-top,0px)) clamp(32px,5vw,96px) 120px var(--gutter);max-width:none}
+.pane.flip .copy{padding-left:clamp(32px,5vw,96px);padding-right:var(--gutter)}
+.pane .n{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px}
+.pane .n::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.pane h2{font-size:clamp(44px,5.2vw,88px);max-width:12ch}
+.pane p{margin-top:22px;max-width:44ch;font-size:clamp(16px,1.15vw,18px);line-height:1.6}
+.pane .facts{grid-template-columns:1fr;gap:0;max-width:440px;margin-top:30px;border-top:1px solid var(--ink)}
+.pane .facts li{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0}
+.pane .facts b{font-size:22px}
+.pane .facts span{font-size:14px}
+.pane .btn{margin-top:32px}
+.pane .ph{height:100%;max-height:none;border-radius:0;background:#0b0a1f}
+.pane .ph img{transform:scale(1.08)}
+.pane .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,20,.45),transparent 40%)}
+.pane .ph figcaption{left:var(--gutter);bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:13px;letter-spacing:.14em;z-index:1}
+.pane.flip .ph figcaption{left:auto;right:var(--gutter)}
+.pane.soft{background:#fff}
+.pane.soft .ph{background:#07061c}
+.pane.soft .ph::after{background:linear-gradient(to top,rgba(7,6,28,.5),transparent 45%)}
+.ab-end{border-top:0;background:var(--surface)}
+@media (max-width:900px),(prefers-reduced-motion:reduce){
+.pane{grid-template-columns:1fr;padding:0 0 48px}
+.pane .ghost{display:none}
+.pane .copy{padding:28px var(--gutter) 0}
+.pane.flip .copy{padding:28px var(--gutter) 0}
+.pane .ph{aspect-ratio:4/5;height:auto;margin:0 var(--gutter);border-radius:14px}
+.pane .ph figcaption{left:18px;bottom:16px}
+.pane.flip .ph figcaption{right:auto;left:18px}
+.pane .facts{max-width:none}
+}
+
+/* about: bottom index bar gets its own strip */
+@media (min-width:901px){.pane{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}.hz-ui{bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 var(--gutter) env(safe-area-inset-bottom,0px);align-items:center;background:#fff;border-top:1px solid var(--hair)}.hz-ui .bar{top:-1px;bottom:auto}.pane .ph figcaption{bottom:22px}.pane .copy{padding-bottom:40px}}
