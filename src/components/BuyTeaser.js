@@ -69,8 +69,8 @@ export default function BuyTeaser({ products }) {
         <Link href="/cart" className="btn lg ghost-dark">Go to cart{cart.count ? ` (${cart.count})` : ''}</Link>
       </div>
 
-      <ul className="trust" aria-label="Why buy direct">
-        <li>{SHIPPING_INR ? `Delivery ${inr(SHIPPING_INR)}` : 'Free delivery across India'}</li>
+      <ul className="trust hide-m" aria-label="Why buy direct">
+        <li>{SHIPPING_INR ? `Delivery ${inr(SHIPPING_INR)}` : 'Delivery calculated at checkout'}</li>
         <li>Secure Razorpay checkout</li>
         <li>Ships from Ahmedabad, tracked</li>
       </ul>
