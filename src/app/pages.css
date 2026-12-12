@@ -1325,3 +1325,60 @@ body.menu-open nav.top.sn.v6 .cap{background:#fff;border-color:var(--hair)}
 @media (max-width:900px){.hide-m{display:none!important}}
 
 @media (max-width:900px){#versus .side h3 .br-d,#versus .side h3 br{display:none}#versus .side h3{font-size:clamp(34px,10vw,48px);white-space:nowrap}}
+
+/* ===== Athletes page ===== */
+#athletes.v2 .foot .links{display:flex;gap:22px;white-space:nowrap}
+.ath-page{background:#fff}
+.ath-hero{padding:calc(120px + env(safe-area-inset-top,0px)) 0 clamp(28px,4vh,44px)}
+.ath-hero .kick,.ath-join .kick{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.ath-hero .kick::before,.ath-join .kick::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.ath-hero h1{font-size:clamp(52px,8vw,128px);line-height:.9;letter-spacing:-.02em;max-width:11ch}
+.ath-hero .lead{margin-top:22px;font-size:clamp(16px,1.25vw,19px);line-height:1.5;color:var(--muted);max-width:52ch}
+.ath-hero .meta{display:flex;gap:32px;margin-top:28px;font-size:14px;color:var(--muted)}
+.ath-hero .meta b{font-family:var(--display);font-weight:600;font-size:28px;color:var(--ink);margin-right:6px;line-height:1}
+.ath-roster{padding-bottom:clamp(64px,8vw,110px)}
+.ath-roster .filters{display:flex;gap:6px;flex-wrap:wrap;padding:18px 0 26px;border-top:1px solid var(--ink)}
+.ath-roster .filters button{appearance:none;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.ath-roster .filters button:hover{border-color:var(--ink);color:var(--ink)}
+.ath-roster .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ath-roster .grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+.ath-roster .acard{display:grid;grid-template-rows:auto 1fr;border-radius:16px;overflow:hidden;background:var(--surface);animation:acard .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes acard{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ath-roster .acard .ph{aspect-ratio:4/5;overflow:hidden;background:#141317}
+.ath-roster .acard .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ath-roster .acard:hover .ph img{transform:scale(1.05)}
+.ath-roster .acard .body{padding:20px 22px 24px}
+.ath-roster .acard .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ath-roster .acard .sport{font-family:var(--display);font-weight:600;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.ath-roster .acard .num{font-family:var(--display);font-weight:500;font-size:12.5px;letter-spacing:.08em;color:var(--muted)}
+.ath-roster .acard h3{font-size:clamp(26px,2.2vw,34px);line-height:.95;letter-spacing:-.01em}
+.ath-roster .acard .ev{margin-top:6px;font-size:14px;color:var(--muted)}
+.ath-roster .acard .bio{margin-top:12px;font-size:14.5px;line-height:1.5;color:var(--ink);max-width:36ch}
+.ath-roster .grid2.featured .acard:first-child{grid-column:span 2;grid-template-rows:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.ath-roster .grid2.featured .acard:first-child .ph{aspect-ratio:auto;height:100%}
+.ath-roster .grid2.featured .acard:first-child .body{align-self:end;padding:28px}
+.ath-roster .grid2.featured .acard:first-child h3{font-size:clamp(36px,3.4vw,56px)}
+.ath-join{background:var(--ink);color:#fff;padding-block:clamp(64px,9vw,110px)}
+.ath-join .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:40px;align-items:center}
+.ath-join .kick{color:#9aa3ff}.ath-join .kick::before{background:#9aa3ff}
+.ath-join h2{font-size:clamp(34px,4vw,64px);line-height:.95;max-width:18ch;color:#fff}
+.ath-join p{margin-top:16px;color:rgba(255,255,255,.7);max-width:52ch;font-size:16px;line-height:1.55}
+.ath-join .btn{background:#fff;color:var(--ink);border-color:#fff}
+.ath-join .btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+@media (max-width:900px){
+.ath-hero{padding-top:calc(96px + env(safe-area-inset-top,0px))}
+.ath-hero h1{font-size:clamp(44px,13vw,72px)}
+.ath-hero .meta{gap:20px;flex-wrap:wrap}
+.ath-roster .grid2{grid-template-columns:1fr 1fr;gap:10px}
+.ath-roster .grid2.featured .acard:first-child{grid-column:1/-1;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.ath-roster .grid2.featured .acard:first-child .ph{aspect-ratio:4/5;height:auto}
+.ath-roster .acard .body{padding:14px 14px 16px}
+.ath-roster .acard h3{font-size:22px}
+.ath-roster .acard .bio{display:none}
+.ath-roster .grid2.featured .acard:first-child .bio{display:block}
+.ath-join .wrap{grid-template-columns:1fr}
+#athletes.v2 .foot .links{flex-direction:column;gap:10px}
+}
+@media (max-width:560px){.ath-roster .grid2{grid-template-columns:1fr}.ath-roster .acard .bio{display:block}}
+
+#athletes.v2 .foot{border-top:0;padding-top:8px}

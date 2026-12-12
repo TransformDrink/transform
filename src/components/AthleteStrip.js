@@ -18,7 +18,7 @@ export default function AthleteStrip({ items }) {
           onClick={(e) => { e.preventDefault(); setOn(i); }}
           aria-expanded={on === i}
         >
-          <img src={a.img} alt="" loading="lazy" />
+          <img src={a.img} alt="" loading="lazy" style={a.pos ? { objectPosition: a.pos } : undefined} />
           <span className="num">{String(i + 1).padStart(2, '0')}</span>
           <span className="sport">{a.sport}</span>
           <span className="t">

@@ -1,12 +1,5 @@
 import AthleteStrip from './AthleteStrip';
-
-const ATHLETES = [
-  { img: '/assets/lifestyle.webp', sport: 'Track', name: 'Athlete name', d: '1500 m · Ahmedabad' },
-  { img: '/assets/ath-strength.webp', sport: 'Strength', name: 'Athlete name', d: 'Powerlifting · Ahmedabad' },
-  { img: '/assets/ath-track.webp', sport: 'Track', name: 'Athlete name', d: '400 m · Ahmedabad' },
-  { img: '/assets/ath-combat.webp', sport: 'MMA', name: 'Athlete name', d: 'Featherweight · Ahmedabad' },
-  { img: '/assets/ath-court.webp', sport: 'Basketball', name: 'Athlete name', d: 'Point guard · Ahmedabad' },
-];
+import { ATHLETES } from '@/lib/athletes';
 
 export default function Athletes() {
   return (
@@ -18,10 +11,10 @@ export default function Athletes() {
             <h2 className="rv">{"Different sports, one commitment"}</h2>
           </div>
         </div>
-        <AthleteStrip items={ATHLETES} />
+        <AthleteStrip items={ATHLETES.map((a) => ({ img: a.img, sport: a.sport, name: a.name, d: `${a.event} · ${a.city}`, pos: a.pos }))} />
         <div className="foot">
           <p>{"Rising athletes from different sports, training with Transform through their season. Their work is personal. The performance is shared."}</p>
-          <a href="/contact">{"Apply to the program →"}</a>
+          <div className="links"><a href="/athletes">{"All athletes →"}</a><a href="/contact">{"Apply to the program →"}</a></div>
         </div>
       </div>
     </section>

@@ -16,7 +16,7 @@ const COLS = [
     title: 'Company',
     links: [
       ['/about', 'Why Transform'],
-      ['/#athletes', 'Athletes'],
+      ['/athletes', 'Athletes'],
       ['/contact', 'Contact us'],
     ],
   },
