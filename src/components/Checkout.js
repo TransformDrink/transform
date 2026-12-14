@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { trackPurchase } from '@/lib/track';
 import { createClient } from '@/lib/supabase/client';
 import { inr } from '@/lib/format';
 import { quote, SHIPPING_INR } from '@/lib/pricing';
@@ -95,6 +96,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
             const v = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) });
             const vd = await v.json();
             if (!v.ok || !vd.success) throw new Error(vd.error || 'Payment could not be verified.');
+            trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal, shipping: SHIPPING_INR, mode });
             if (mode === 'once') clear();
             router.push('/dashboard?paid=' + vd.order_id);
             router.refresh();

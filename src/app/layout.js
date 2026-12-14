@@ -1,10 +1,13 @@
 import './globals.css';
 import './pages.css';
+import Analytics, { GtmNoScript } from '@/components/Analytics';
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drinktransform.com'),
   title: { default: 'Transform Performance Energy | Citrus Blue', template: '%s' },
   description: 'Performance energy made for athletes who train with intent. 330 ml, zero sugar.',
+  // Google Search Console → Settings → Ownership verification → HTML tag (the content="..." value only)
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
@@ -26,7 +29,11 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <GtmNoScript />
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
