@@ -1,4 +1,5 @@
 import BuyTeaser from './BuyTeaser';
+import BuyGallery from './BuyGallery';
 
 export default function Story({ products = [] }) {
   return (
@@ -90,6 +91,7 @@ export default function Story({ products = [] }) {
             </div>
             <BuyTeaser products={products} />
           </div>
+          <BuyGallery />
         </div>
       </section>
     </div>

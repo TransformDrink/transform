@@ -23,3 +23,12 @@ export function quote(product, { mode = 'once', qty = 1 } = {}) {
     total: price * qty + SHIPPING_INR,
   };
 }
+
+/** Client-approved pack names (from the website change brief). Keyed by pack size. */
+export const PACKS = {
+  6: { name: 'The Training Week Pack', line: 'One pack. Six training sessions.' },
+  12: { name: 'The Performance Pack', line: 'One pack. Twelve training sessions.' },
+  24: { name: "The Athlete's Monthly Pack", line: 'One pack. Twenty-four training sessions.' },
+};
+export const packName = (n) => PACKS[n]?.name || `Pack of ${n}`;
+export const packLine = (n) => PACKS[n]?.line || `${n} cans`;

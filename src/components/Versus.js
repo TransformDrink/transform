@@ -1,8 +1,9 @@
 export default function Versus() {
   return (
-    <section id="versus">
+    <section id="versus" aria-labelledby="versus-h">
       <div className="wrap">
-        <h2 className="rv">
+        <span className="k vs-k">{"Performance over stimulation"}</span>
+        <h2 id="versus-h" className="rv">
           <span className="ln">
             <em>
               {"Feel something "}
@@ -66,6 +67,20 @@ export default function Versus() {
               </li>
             </ul>
           </div>
+        </div>
+        <div className="vs-why">
+          <article>
+            <h4>{"Stimulation is a feeling"}</h4>
+            <p>{"Conventional energy drinks are built around a sugar and caffeine hit. The rush arrives fast, peaks early and leaves the same way, often before the session is over."}</p>
+          </article>
+          <article>
+            <h4>{"Performance is a result"}</h4>
+            <p>{"Transform pairs 100 mg caffeine with 100 mg L-Theanine for steady focus, and adds L-Citrulline, Beta-Alanine, L-Tyrosine, Taurine and electrolytes chosen for the demands of training."}</p>
+          </article>
+          <article>
+            <h4>{"A difference you can read"}</h4>
+            <p>{"Every quantity is printed on the label. Zero sugar. No proprietary blends. Nothing in the can that does not have a job to do."}</p>
+          </article>
         </div>
       </div>
     </section>

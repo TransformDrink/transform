@@ -115,6 +115,7 @@ function banners() {
   if (innerWidth <= 900) return;
   if (reduce) return;
   bans.forEach(({ el, img }) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; const t = clamp((H - r.top) / (H + r.height), 0, 1); img.style.transform = `scale(1.04) translateY(${lerp(-1.5, 1.5, t)}%)`; });
+  if (!ps || !pc) return;
   const r = ps.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && innerWidth > 900) { const t = clamp((H - r.top) / (H + r.height), 0, 1); pc.style.transform = `translateY(calc(-50% + ${lerp(-40, 40, t)}px)) rotate(${lerp(18, 8, t)}deg)`; }
 }
 const extra = () => { parallax(); manifesto(); benefits(); banners(); };
@@ -135,7 +136,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classLis
 
 (() => {
 const nav = document.querySelector('nav.top.sn');
-const lightSecs = () => [...document.querySelectorAll('#hero, #session, #anyhour, #product, .pdp-page #buy, #site-footer')];
+const lightSecs = () => [...document.querySelectorAll('#session, #anyhour, #distribute, .pdp-page #buy, #site-footer')];
 function tone() { const y = scrollY + 40; let light = false; lightSecs().forEach(s => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) light = true; }); nav.classList.toggle('light', light); }
 addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 })();

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { inr } from '@/lib/format';
-import { quote, SHIPPING_INR } from '@/lib/pricing';
+import { quote, SHIPPING_INR, packName } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 import Checkout, { ensureSignedIn } from './Checkout';
 
@@ -57,7 +57,7 @@ export default function CartView({ products }) {
             <li key={p.id}>
               <img src="/assets/can.webp" alt="" width="46" height="120" />
               <div className="info">
-                <b>{p.name} · {p.variant}</b>
+                <b>{packName(p.pack_size)} · {p.variant}</b>
                 <span className="muted">{p.pack_size} cans · {inr(q.price)} per pack · {inr(Math.round(q.perCan))} per can</span>
                 <button type="button" className="linkbtn" onClick={() => cart.remove(p.id)}>Remove</button>
               </div>

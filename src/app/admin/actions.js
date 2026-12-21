@@ -17,6 +17,12 @@ export async function setMessageStatus(id, status) {
   revalidatePath('/admin/messages');
 }
 
+export async function setEnquiryStatus(id, status) {
+  const db = await requireAdmin();
+  await db.from('distributor_enquiries').update({ status }).eq('id', id);
+  revalidatePath('/admin/distributors');
+}
+
 export async function setOrderStatus(id, status) {
   const db = await requireAdmin();
   await db.from('orders').update({ status }).eq('id', id);

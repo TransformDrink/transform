@@ -21,9 +21,10 @@ export default async function HqLayout({ children }) {
   if (profile?.role !== 'admin') redirect('/dashboard');
 
   const db = createAdminClient();
-  const [pending, newMsgs] = await Promise.all([
+  const [pending, newMsgs, newEnq] = await Promise.all([
     db.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
     db.from('contact_messages').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+    db.from('distributor_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
 
   return (
@@ -43,7 +44,7 @@ export default async function HqLayout({ children }) {
       <section className="dash admin">
         <div className="adm">
           <aside className="adm-side">
-            <AdminNav counts={{ pending: pending.count || 0, messages: newMsgs.count || 0 }} />
+            <AdminNav counts={{ pending: pending.count || 0, messages: newMsgs.count || 0, distributors: newEnq.count || 0 }} />
             <div className="adm-me">
               <b>{profile?.full_name || 'Admin'}</b>
               <div className="links"><Link href="/dashboard">My account</Link></div>

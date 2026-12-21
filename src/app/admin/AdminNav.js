@@ -8,6 +8,7 @@ const I = {
   orders: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 5h10l-1 8H4L3 5z" /><path d="M6 5V4a2 2 0 0 1 4 0v1" /></svg>,
   users: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="5.5" r="2.5" /><path d="M3 13.5c.6-2.6 2.4-4 5-4s4.4 1.4 5 4" /></svg>,
   products: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 2h6l1 3v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5l1-3z" /><path d="M4 5h8" /></svg>,
+  distributors: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 6.5 8 3l6 3.5v6L8 14l-6-3.5z" /><path d="M8 7.5v6M2 6.5l6 3.5 6-3.5" /></svg>,
   messages: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2v-7z" /></svg>,
 };
 
@@ -15,6 +16,7 @@ const links = [
   ['/admin', 'Overview', 'overview'],
   ['/admin/orders', 'Orders', 'orders', 'pending'],
   ['/admin/messages', 'Messages', 'messages', 'messages'],
+  ['/admin/distributors', 'Distributors', 'distributors', 'distributors'],
   ['/admin/users', 'Users', 'users'],
   ['/admin/products', 'Products', 'products'],
 ];

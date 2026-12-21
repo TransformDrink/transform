@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import OrderPanel from '@/components/OrderPanel';
-import Gallery from '@/components/Gallery';
+import ProductSlider from '@/components/ProductSlider';
 import { getProducts } from '@/lib/products';
 
 export const metadata = {
@@ -10,10 +10,6 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-const SHOTS = [
-  { src: '/assets/can-wide-light.webp', alt: 'Transform Citrus Blue can on white marble', label: 'Citrus Blue · 330 ml', tone: 'light', wide: true },
-];
-
 export default async function ProductPage() {
   const products = await getProducts();
   return (
@@ -21,7 +17,7 @@ export default async function ProductPage() {
       <section id="buy">
         <div className="wrap">
           <div className="pdp">
-            <Gallery shots={SHOTS} />
+            <ProductSlider />
             <OrderPanel products={products} />
           </div>
         </div>

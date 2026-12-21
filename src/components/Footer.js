@@ -17,6 +17,8 @@ const COLS = [
     links: [
       ['/about', 'Why Transform'],
       ['/athletes', 'Athletes'],
+      ['/stores', 'Store locator'],
+      ['/distributors', 'Distributor Connect'],
       ['/contact', 'Contact us'],
     ],
   },
@@ -26,7 +28,7 @@ const COLS = [
       ['/faq', 'FAQ'],
       ['/dashboard', 'Your account & orders'],
       ['/refund', 'Returns & refunds'],
-      ['/contact', 'Wholesale & partnerships'],
+      ['/distributors', 'Wholesale & partnerships'],
     ],
   },
 ];

@@ -4,7 +4,8 @@ import NavLinks from './NavLinks';
 
 const LINKS = [
   ['/', 'Home'],
-  ['/product', 'Shop'],
+  ['/stores', 'Stores'],
+  ['/distributors', 'Distributors'],
   ['/about', 'About'],
   ['/contact', 'Contact'],
 ];

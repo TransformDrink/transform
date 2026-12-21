@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { inr } from '@/lib/format';
-import { quote, INTERVAL_LABEL, MRP_PER_CAN } from '@/lib/pricing';
+import { quote, INTERVAL_LABEL, MRP_PER_CAN, packName, packLine } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 import Checkout, { ensureSignedIn } from './Checkout';
 import ProductDetails from './ProductDetails';
@@ -41,7 +41,7 @@ export default function OrderPanel({ products }) {
 
   function addToCart() {
     if (!once) return;
-    cart.add(product.id, qty, `${product.name} (${product.pack_size} cans)`);
+    cart.add(product.id, qty, `${packName(product.pack_size)} (${product.pack_size} cans)`);
   }
 
   if (step === 'checkout') {
@@ -72,7 +72,7 @@ export default function OrderPanel({ products }) {
             <label key={p.id} className={`row ${productId === p.id ? 'on' : ''}`}>
               <input type="radio" name="pack" value={p.id} checked={productId === p.id} onChange={() => setProductId(p.id)} />
               <i aria-hidden="true" />
-              <span className="nm"><b>{p.pack_size} cans{p.badge && <em className="tag">{p.badge}</em>}</b>{pq && <small>{money(pq.perCan)} per can</small>}</span>
+              <span className="nm"><b>{packName(p.pack_size)}{p.badge && <em className="tag">{p.badge}</em>}</b><small>{p.pack_size} cans · {packLine(p.pack_size)}{pq && <> · {money(pq.perCan)} per can</>}</small></span>
               {pq && <span className="pr"><b>{money(pq.price)}</b><small>MRP {money(pq.mrp)}</small></span>}
             </label>
           );

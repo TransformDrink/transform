@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { inr } from '@/lib/format';
-import { quote, MRP_PER_CAN, SHIPPING_INR } from '@/lib/pricing';
+import { quote, MRP_PER_CAN, SHIPPING_INR, packName, packLine } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 
 /** Home-page buy card: three pack cards with Add to cart, plus links to the product page and cart. */
@@ -21,7 +21,7 @@ export default function BuyTeaser({ products }) {
   }, [added]);
 
   function add(p) {
-    cart.add(p.id, 1, `${p.name} (${p.pack_size} cans)`);
+    cart.add(p.id, 1, `${packName(p.pack_size)} (${p.pack_size} cans)`);
     setAdded(p.id);
   }
 
@@ -41,6 +41,7 @@ export default function BuyTeaser({ products }) {
             <article key={p.id} role="listitem" className={`tpack ${p.badge ? 'best' : ''}`}>
               {p.badge && <em className="badge">{p.badge}</em>}
               <span className="cans"><b>{p.pack_size}</b> cans</span>
+              <span className="pname">{packName(p.pack_size)}<small>{packLine(p.pack_size)}</small></span>
               {q ? (
                 <>
                   <span className="price">{inr(q.price)}</span>
