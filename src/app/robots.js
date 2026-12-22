@@ -1,4 +1,4 @@
-const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://drinktransform.com';
+import { SITE_URL as base } from '@/lib/siteUrl';
 
 export default function robots() {
   return {

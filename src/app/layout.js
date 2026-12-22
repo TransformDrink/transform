@@ -1,9 +1,10 @@
+import { SITE_URL } from '@/lib/siteUrl';
 import './globals.css';
 import './pages.css';
 import Analytics, { GtmNoScript } from '@/components/Analytics';
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drinktransform.com'),
+  metadataBase: new URL(SITE_URL),
   title: { default: 'Transform Performance Energy | Citrus Blue', template: '%s' },
   description: 'Performance energy made for athletes who train with intent. 330 ml, zero sugar.',
   // Google Search Console → Settings → Ownership verification → HTML tag (the content="..." value only)
