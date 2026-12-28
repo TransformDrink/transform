@@ -10,8 +10,6 @@ import { useCart } from '@/lib/cart';
 export default function BuyTeaser({ products }) {
   const cart = useCart();
   const [added, setAdded] = useState(null);
-  const priced = products.map((p) => ({ p, q: quote(p, { mode: 'once' }) })).filter((x) => x.q);
-  const from = priced.length ? Math.min(...priced.map((x) => x.q.perCan)) : null;
   // Subscription saving vs the one-time price (what the product page shows), not vs MRP.
   const bestSub = products.filter((p) => p.sub_price_inr != null && p.price_inr).map((p) => Math.round(((Number(p.price_inr) - Number(p.sub_price_inr)) / Number(p.price_inr)) * 100)).sort((a, b) => b - a)[0];
 
@@ -30,9 +28,6 @@ export default function BuyTeaser({ products }) {
     <div className="order teaser">
       <h2>Transform, Citrus Blue</h2>
       <p className="mrp"><b>{inr(MRP_PER_CAN)}</b><span>per can · MRP, 330 ml</span></p>
-      <p className="lead">
-        330 ml, zero sugar, 100 mg caffeine paired with 100 mg L-Theanine. Pick a pack{from != null ? `, from ${inr(Math.round(from))} per can` : ''}.
-      </p>
 
       <div className="tpacks" role="list" aria-label="Packs">
         {products.map((p) => {
