@@ -60,6 +60,7 @@ export default function Story({ products = [] }) {
         <div className="wrap">
           <div className="pdp">
             <div className="stage">
+              <div className="aura" aria-hidden="true"><i className="o1" /><i className="o2" /><i className="o3" /><i className="sweep" /></div>
               <div className="meta">
                 <span>{"Citrus Blue"}</span>
                 <span>{"330 ml · Zero sugar"}</span>
