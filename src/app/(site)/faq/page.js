@@ -5,7 +5,7 @@ export const metadata = { title: 'FAQ | Transform Performance Energy' };
 const groups = [
   ['Product', [
     ['What is Transform?', 'Transform is Performance Energy — a ready-to-drink energy drink made for athletes and people who train with intent. 330 ml can, Citrus Blue flavour, zero sugar.'],
-    ['What\'s in a can?', 'Caffeine 100 mg, L-Theanine 100 mg, L-Citrulline 3 g, Beta-Alanine 2 g, L-Tyrosine 1 g, Taurine 660 mg, Vitamin B6, Vitamin B12 and sodium + potassium electrolytes. Zero sugar. The full ingredient list and nutrition panel are printed on the can.'],
+    ['What\'s in a can?', 'Caffeine 100 mg, L-Theanine 100 mg, L-Citrulline 3 g, Beta-Alanine 2 g, L-Tyrosine 1 g, Taurine 660 mg, Vitamin B6, Vitamin B12 and 520 mg electrolytes (sodium + potassium). Zero sugar. The full ingredient list and nutrition panel are printed on the can.'],
     ['How does it taste?', 'Bold citrus with a refreshing twist — built to be drinkable cold, fast, before a session.'],
     ['When should I drink it?', 'Follow the serving instructions on the can. Most people drink one can 20–30 minutes before training.'],
     ['Why does my skin tingle?', 'That is Beta-Alanine (paresthesia). It is harmless, temporary and well documented — it is not an allergic reaction.'],

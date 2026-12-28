@@ -48,7 +48,7 @@ export default function Faq() {
                 </svg>
               </summary>
               <div className="a">
-                <p>{"Caffeine 100 mg, Beta-Alanine 2 g, L-Citrulline 3 g, L-Tyrosine 1 g, L-Theanine 100 mg, Taurine 660 mg, Vitamin B6, Vitamin B12 2.6 µg and electrolytes. Zero sugar. The full ingredient list and nutrition information are on the product label."}</p>
+                <p>{"Caffeine 100 mg, Beta-Alanine 2 g, L-Citrulline 3 g, L-Tyrosine 1 g, L-Theanine 100 mg, Taurine 660 mg, Vitamin B6, Vitamin B12 2.6 µg and 520 mg electrolytes (sodium + potassium). Zero sugar. The full ingredient list and nutrition information are on the product label."}</p>
               </div>
             </details>
             <details>
