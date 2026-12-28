@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { inr } from '@/lib/format';
-import { quote, MRP_PER_CAN, SHIPPING_INR, packName, packLine } from '@/lib/pricing';
+import { quote, SHIPPING_INR, packName, packLine } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 
 /** Home-page buy card: three pack cards with Add to cart, plus links to the product page and cart. */
@@ -28,7 +28,6 @@ export default function BuyTeaser({ products }) {
 
   return (
     <div className="order teaser">
-      <p className="k">Performance energy · Citrus Blue · MRP {inr(MRP_PER_CAN)} per can</p>
       <h2>Transform, Citrus Blue</h2>
       <p className="lead">
         330 ml, zero sugar, 100 mg caffeine paired with 100 mg L-Theanine. Pick a pack{from != null ? `, from ${inr(Math.round(from))} per can` : ''}.
