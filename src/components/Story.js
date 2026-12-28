@@ -14,12 +14,9 @@ export default function Story({ products = [] }) {
         </div>
       </div>
       <section id="story-m" aria-label="The story">
-        <div className="sm-hero">
-          <img src="/assets/can-gym.webp" alt="" loading="lazy" width="832" height="1248" />
-          <div className="t">
-            <span className="k">{"Performance over stimulation"}</span>
-            <h2>{"Built for the work before the win"}</h2>
-          </div>
+        <div className="sm-head">
+          <span className="k">{"Performance over stimulation"}</span>
+          <h2>{"Made for the moment before training"}</h2>
         </div>
         <ol className="sm-steps">
           {POINTERS.map(([n, , title, body]) => (
