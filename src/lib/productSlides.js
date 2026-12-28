@@ -14,5 +14,5 @@ export const SLIDES = [
 
 export const FACTS = [
   ['Caffeine', '100 mg'], ['L-Theanine', '100 mg'], ['L-Citrulline', '3 g'], ['Beta-Alanine', '2 g'],
-  ['L-Tyrosine', '1 g'], ['Taurine', '660 mg'], ['Vitamin B6 + B12', 'Yes'], ['Sodium + potassium', 'Yes'], ['Sugar', '0 g'],
+  ['L-Tyrosine', '1 g'], ['Taurine', '660 mg'], ['Vitamin B6, B12', ''], ['Electrolytes (sodium + potassium)', '520 mg'], ['Sugar', '0 g'],
 ];

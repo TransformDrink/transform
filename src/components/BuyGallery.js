@@ -10,8 +10,8 @@ const FACTS = [
   ['Beta-Alanine', '2 g'],
   ['L-Tyrosine', '1 g'],
   ['Taurine', '660 mg'],
-  ['Vitamin B6 + B12', 'Yes'],
-  ['Sodium + potassium', 'Yes'],
+  ['Vitamin B6, B12', ''],
+  ['Electrolytes (sodium + potassium)', '520 mg'],
   ['Sugar', '0 g'],
 ];
 
