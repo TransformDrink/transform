@@ -15,7 +15,7 @@ export default function Hero() {
           <p className="hs-sub">{"A purpose-built formula designed around the demands of training. Steady focus for the session, no crash after."}</p>
           <div className="hs-ctas">
             <a className="btn lg" href="/product">{"Shop packs"}</a>
-            <a className="btn lg ghost" href="#pos">{"Performance over stimulation"}</a>
+            <a className="btn lg ghost" href="#before">{"Performance over stimulation"}</a>
           </div>
           <ul className="hs-chips" aria-label="Per can">
             {CHIPS.map((c) => <li key={c}>{c}</li>)}

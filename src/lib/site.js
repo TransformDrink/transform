@@ -53,8 +53,9 @@ function frame() {
     if (landed) { const sp = stagePose(); x = sp.x * W; y = sp.y * Hp; s = sp.s; rz = 0; }
     can.style.opacity = landed || r.top > H * .85 ? 0 : 1;
     stageImg.style.opacity = landed ? 1 : 0;
-  } else {
-    const total = Math.max(1, r.height - H);
+  } else { // desktop: land when the product stage is centred (the story keeps going below it), then hand over to the static stage can
+    const sr = stageImg.closest('.stage').getBoundingClientRect();
+    const total = Math.max(1, (sr.top - r.top) + sr.height / 2 - H / 2);
     p = clamp(-r.top / total, 0, 1);              // 0..1 through the pinned story
     const stops = [0, .5, 1, 1.0001];        // before → control → product stage
     if (p > stops[1]) poses[2] = stagePose();
@@ -62,6 +63,10 @@ function frame() {
     const t = ease(clamp((p - stops[i]) / (stops[i + 1] - stops[i]), 0, 1));
     const a = poses[i], b = poses[i + 1];
     x = lerp(a.x, b.x, t) * W; y = lerp(a.y, b.y, t) * H; s = lerp(a.s, b.s, t); rz = lerp(a.rz, b.rz, t);
+    const landed = -r.top >= total - 1;
+    if (landed) { const sp = stagePose(); x = sp.x * W; y = sp.y * H; s = sp.s; rz = 0; }
+    can.style.opacity = landed ? 0 : 1;
+    stageImg.style.opacity = landed ? 1 : 0;
   }
   const tilt = reduce ? 0 : Math.sin(p * Math.PI * 2) * 3;
   can.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rz + tilt}deg) scale(${s})`;

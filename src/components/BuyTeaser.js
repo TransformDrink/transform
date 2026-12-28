@@ -12,7 +12,8 @@ export default function BuyTeaser({ products }) {
   const [added, setAdded] = useState(null);
   const priced = products.map((p) => ({ p, q: quote(p, { mode: 'once' }) })).filter((x) => x.q);
   const from = priced.length ? Math.min(...priced.map((x) => x.q.perCan)) : null;
-  const bestSub = products.map((p) => quote(p, { mode: 'subscribe' })).filter(Boolean).sort((a, b) => b.savingPct - a.savingPct)[0];
+  // Subscription saving vs the one-time price (what the product page shows), not vs MRP.
+  const bestSub = products.filter((p) => p.sub_price_inr != null && p.price_inr).map((p) => Math.round(((Number(p.price_inr) - Number(p.sub_price_inr)) / Number(p.price_inr)) * 100)).sort((a, b) => b - a)[0];
 
   useEffect(() => {
     if (!added) return;
@@ -58,9 +59,9 @@ export default function BuyTeaser({ products }) {
         })}
       </div>
 
-      {bestSub && (
+      {bestSub > 0 && (
         <Link href="/product" className="tsub">
-          <span><b>Subscribe &amp; save up to {Math.round(bestSub.savingPct)}%</b> · every 2 weeks or monthly, pause or cancel any time</span>
+          <span><b>Subscribe &amp; save {bestSub}%</b> · every 2 weeks or monthly, pause or cancel any time</span>
           <i aria-hidden="true">→</i>
         </Link>
       )}
