@@ -9,6 +9,8 @@ import { useCart } from '@/lib/cart';
 /** Home-page buy card: three pack cards with Add to cart, plus links to the product page and cart. */
 export default function BuyTeaser({ products }) {
   const cart = useCart();
+  const priced = products.map((p) => ({ p, q: quote(p, { mode: 'once' }) })).filter((x) => x.q);
+  const from = priced.length ? Math.min(...priced.map((x) => x.q.perCan)) : null;
   const [added, setAdded] = useState(null);
   // Subscription saving vs the one-time price (what the product page shows), not vs MRP.
   const bestSub = products.filter((p) => p.sub_price_inr != null && p.price_inr).map((p) => Math.round(((Number(p.price_inr) - Number(p.sub_price_inr)) / Number(p.price_inr)) * 100)).sort((a, b) => b - a)[0];
@@ -27,7 +29,16 @@ export default function BuyTeaser({ products }) {
   return (
     <div className="order teaser">
       <h2>Transform, Citrus Blue</h2>
-      <p className="mrp"><b>{inr(MRP_PER_CAN)}</b><span>per can · MRP, 330 ml</span></p>
+      <div className="pricing" aria-label="Price per can">
+        <div className="pc one"><small>One can · MRP</small><b>{inr(MRP_PER_CAN)}</b></div>
+        <i className="arr" aria-hidden="true">→</i>
+        <div className="pc pack">
+          <small>In a pack, per can</small>
+          <b>{from != null ? `from ${inr(Math.round(from))}` : 'less'}</b>
+          {from != null && MRP_PER_CAN > from && <em>Save up to {Math.round((MRP_PER_CAN - from) / MRP_PER_CAN * 100)}%</em>}
+        </div>
+      </div>
+      <p className="lead pricing-note">The bigger the pack, the less each can costs.</p>
 
       <div className="tpacks" role="list" aria-label="Packs">
         {products.map((p) => {
