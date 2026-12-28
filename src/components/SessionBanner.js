@@ -1,14 +1,14 @@
 export default function SessionBanner() {
   return (
-    <section className="banner" id="session" aria-label="Built for the session">
+    <section className="banner" id="session" aria-label="Performance over stimulation">
       <div className="ph">
         <img src="/assets/ban-turf.webp" alt="" loading="lazy" />
       </div>
       <div className="wrap">
         <div className="grid">
-          <h2 className="rv">{"Built for the work before the win"}</h2>
+          <h2 className="rv">{"Performance over stimulation"}</h2>
           <div className="side">
-            <p>{"The hour nobody films. Transform is made for that one: open a cold can, settle in, and give the session your full attention."}</p>
+            <p>{"Beyond the temporary rush. A purpose-built formula designed around the demands of performance."}</p>
           </div>
         </div>
       </div>
