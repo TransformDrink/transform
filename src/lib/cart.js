@@ -21,7 +21,8 @@ function read() {
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [ready, setReady] = useState(false);
-  const [flash, setFlash] = useState(null); // { name, qty } for the "added" toast
+  const [flash, setFlash] = useState(null); // { name, qty } of the last add, shown in the drawer
+  const [open, setOpen] = useState(false); // slide-in cart drawer
 
   useEffect(() => {
     // Defer the localStorage read to after hydration so server and client markup match.
@@ -43,6 +44,7 @@ export function CartProvider({ children }) {
     else cur.push({ product_id, qty: Math.min(MAX_QTY, qty) });
     persist(cur);
     setFlash({ name, qty, at: Date.now() });
+    setOpen(true);
   }, [persist]);
 
   const setQty = useCallback((product_id, qty) => {
@@ -57,7 +59,8 @@ export function CartProvider({ children }) {
     items, ready, add, setQty, remove, clear,
     count: items.reduce((s, l) => s + Number(l.qty), 0),
     flash, dismissFlash: () => setFlash(null),
-  }), [items, ready, add, setQty, remove, clear, flash]);
+    open, openCart: () => setOpen(true), closeCart: () => setOpen(false),
+  }), [items, ready, add, setQty, remove, clear, flash, open]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }
