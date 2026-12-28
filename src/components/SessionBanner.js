@@ -2,7 +2,7 @@ export default function SessionBanner() {
   return (
     <section className="banner" id="session" aria-label="Performance over stimulation">
       <div className="ph">
-        <img src="/assets/ban-turf.webp" alt="" loading="lazy" />
+        <img src="/assets/ban-track.webp" alt="" loading="lazy" />
       </div>
       <div className="wrap">
         <div className="grid">
