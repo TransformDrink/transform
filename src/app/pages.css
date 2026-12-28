@@ -1697,3 +1697,5 @@ html.drawer-open{overflow:hidden}.cdrawer-ov{position:fixed;inset:0;z-index:80;b
 @media (min-width:901px){#story .chapter .copy{opacity:1;transform:none;transition:none}}
 /* Phone story: plain text head instead of the second full-bleed can photo right after the hero */
 #story-m .sm-head{padding:30px var(--gutter) 4px}#story-m .sm-head .k{display:block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}#story-m .sm-head h2{font-size:clamp(34px,10vw,46px);line-height:.95;letter-spacing:-.01em;color:var(--ink);text-wrap:balance;margin:0}
+/* Phone: the stage's 4/5 aspect ratio plus the 540px min-height was forcing it wider than its column (432px in a 353px column, clipped on the right). Height comes from min-height alone now */
+@media (max-width:900px){#story #buy .stage{aspect-ratio:auto;width:100%;max-width:100%}}
