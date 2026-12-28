@@ -45,8 +45,8 @@ export default function BuyTeaser({ products }) {
               <span className="pname">{packName(p.pack_size)}<small>{packLine(p.pack_size)}</small></span>
               {q ? (
                 <>
-                  <span className="price">{inr(q.price)}</span>
-                  <span className="per">{inr(Math.round(q.perCan))} per can{q.saving > 0 && <i>Save {inr(q.saving)}</i>}</span>
+                  <span className="per"><b>{inr(Math.round(q.perCan))}</b><span>per can</span></span>
+                  <span className="price">{inr(q.price)} a pack{q.saving > 0 && <i>Save {inr(q.saving)}</i>}</span>
                 </>
               ) : (
                 <span className="price tbd">Coming soon</span>
