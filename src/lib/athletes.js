@@ -10,15 +10,3 @@ export const ATHLETES = [
 ];
 
 export const SPORTS = [...new Set(ATHLETES.map((a) => a.sport))];
-
-/**
- * Athlete testimonials shown on the home page (after WHY TRANSFORM?).
- * PLACEHOLDER quotes: replace with approved, genuine athlete feedback and real names before launch.
- */
-const QUOTES = {
-  'athlete-7': { quote: 'Steady energy through every station, and no crash when the clock stops. It is part of my race-day routine now.', video: '/video/athletes/hyrox-can.mp4', img: '/assets/ath-hyrox-can.webp' },
-  'athlete-3': { quote: 'I want to feel sharp on the line, not wired. One can before speed work does exactly that.', video: '/video/athletes/track-run.mp4', img: '/assets/ath-track-run.webp' },
-  'athlete-2': { quote: 'Steady focus through a heavy session, and no crash on the drive home.' },
-  'athlete-4': { quote: 'Two sessions a day in camp. The focus stays, the jitters do not.' },
-};
-export const TESTIMONIALS = Object.keys(QUOTES).map((slug) => ({ ...ATHLETES.find((a) => a.slug === slug), ...QUOTES[slug] }));
