@@ -8,7 +8,6 @@ export const SLIDES = [
   { kind: 'img', src: '/assets/pdp/02-ingredients.webp', alt: 'The can surrounded by its ingredients: coffee beans, green tea, citrus, salt and amino powders.', label: 'What’s in the can', title: 'Every ingredient has a purpose.', sub: 'Caffeine · L-Theanine · L-Citrulline · Beta-Alanine · L-Tyrosine · Taurine · Electrolytes', pos: 'left' },
   { kind: 'img', src: '/assets/pdp/03-ritual.webp', alt: 'An athlete lifting the can off a gym bench before training.', label: 'Pre-training ritual', title: 'Make preparation a ritual.', sub: 'One can, 20 to 30 minutes before you train.', pos: 'top-light' },
   { kind: 'facts', label: 'Nutrition facts' },
-  { kind: 'img', src: '/assets/pdp/05-packs.webp', alt: 'Trays of 6, 12 and 24 cans.', label: 'Packs of 6 · 12 · 24', title: 'Pick your pack.', sub: 'Training Week · Performance · Athlete’s Monthly', pos: 'top' },
   { kind: 'img', src: '/assets/pdp/06-track.webp', alt: 'The can on an athletics track with a sprinter in the blocks behind.', label: 'Built around athletes', title: 'Performance over stimulation.', sub: 'Built around training, not around a rush.', pos: 'top-light' },
 ];
 
