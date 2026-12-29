@@ -172,7 +172,7 @@ export default async function AdminOverview() {
             {!recentMsgs.data?.length ? <Empty title="Inbox is empty">Contact-form messages land here.</Empty> : recentMsgs.data.map((m) => (
               <div key={m.id} className={`msg ${m.status}`}>
                 <div className="msg-head"><Avatar name={m.name} email={m.email} /><b>{m.name}</b><span className="muted">{date(m.created_at)}</span><span className={`pill-tag ${m.status}`}>{m.status}</span></div>
-                <p>{m.subject ? `${m.subject} — ` : ''}{m.message}</p>
+                <p>{m.subject ? `${m.subject} — ` : ''}{String(m.message || '').replace(/\s+/g, ' ').trim()}</p>
               </div>
             ))}
           </article>

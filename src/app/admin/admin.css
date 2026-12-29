@@ -205,7 +205,7 @@
 /* messages */
 .adm .msg { padding: 18px 0; border-top: 1px solid var(--hair); }
 .adm .msg:first-of-type { border-top: 0; padding-top: 4px; }
-.adm .msg.new { margin: 0; padding: 18px 0 18px 16px; border-left: 3px solid #FFB224; background: none; }
+.adm .msg.new { margin: 0; padding: 18px 0; border-left: 0; background: none; }
 .adm .msg-head { font-size: 14px; gap: 8px; }
 .adm .msg-head .av { width: 28px; height: 28px; font-size: 11px; }
 .adm .msg-head .pill-tag { margin-left: auto; }
