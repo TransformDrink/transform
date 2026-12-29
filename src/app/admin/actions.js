@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -125,6 +125,7 @@ export async function saveCoupon(formData) {
   const { error } = id ? await db.from('coupons').update(row).eq('id', id) : await db.from('coupons').insert(row);
   if (error) fail(error.code === '23505' ? `Code ${code} already exists.` : error.code === '42P01' ? 'Run supabase/coupons.sql first.' : error.message);
   revalidatePath('/admin/coupons');
+  revalidateTag('coupons', 'max');
   redirect('/admin/coupons');
 }
 
@@ -132,12 +133,14 @@ export async function setCouponActive(id, active) {
   const db = await requireAdmin();
   await db.from('coupons').update({ active }).eq('id', id);
   revalidatePath('/admin/coupons');
+  revalidateTag('coupons', 'max');
 }
 
 export async function deleteCoupon(id) {
   const db = await requireAdmin();
   await db.from('coupons').delete().eq('id', id);
   revalidatePath('/admin/coupons');
+  revalidateTag('coupons', 'max');
 }
 
 /** HQ: cancel a customer's subscription on Razorpay (no further debits) and mirror it here. */

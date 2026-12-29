@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { unstable_cache } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { couponLabel } from '@/lib/coupons';
 import { inr } from '@/lib/format';
@@ -11,15 +12,15 @@ export const runtime = 'nodejs';
  * get promotions). Lists the codes the customer can pick in Razorpay's window: active one-time
  * coupons that have not hit their cap. Codes kept for a specific audience can stay out of this
  * list by being created with a note starting "private" in HQ; they still work when typed.
+ * Razorpay waits only briefly for this answer, so the list is served from the data cache
+ * (refreshed whenever a coupon is saved in HQ, and at least every 5 minutes).
  */
-async function handle(request) {
-  const body = await readMagicBody(request);
-  console.log('[magic promotions]', request.method, JSON.stringify({ keys: Object.keys(body), order_id: body.order_id }));
+const listPromotions = unstable_cache(async () => {
   const db = createAdminClient();
   const now = new Date().toISOString();
   const { data } = await db.from('coupons').select('code, kind, value, min_order_inr, max_discount_inr, max_uses, used_count, note, starts_at, expires_at')
     .eq('active', true).in('applies_to', ['all', 'once']).order('created_at');
-  const promotions = (data || [])
+  return (data || [])
     .filter((c) => !(c.max_uses != null && (c.used_count || 0) >= c.max_uses))
     .filter((c) => !(c.starts_at && c.starts_at > now) && !(c.expires_at && c.expires_at < now))
     .filter((c) => !/^\s*private/i.test(c.note || ''))
@@ -28,6 +29,12 @@ async function handle(request) {
       summary: `${couponLabel(c)} on your order`,
       description: [couponLabel(c), c.max_discount_inr != null ? `up to ${inr(c.max_discount_inr)}` : '', Number(c.min_order_inr) > 0 ? `on orders above ${inr(c.min_order_inr)}` : ''].filter(Boolean).join(' '),
     }));
+}, ['magic-promotions'], { tags: ['coupons'], revalidate: 300 });
+
+async function handle(request) {
+  const body = await readMagicBody(request);
+  console.log('[magic promotions]', request.method, JSON.stringify({ keys: Object.keys(body), order_id: body.order_id }));
+  const promotions = await listPromotions();
   return NextResponse.json({ promotions });
 }
 
