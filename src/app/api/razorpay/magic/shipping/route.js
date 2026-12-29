@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { SHIPPING_INR } from '@/lib/pricing';
 import { codOffered, codFeeInr } from '@/lib/checkout';
+import { readMagicBody } from '@/lib/magicRequest';
 
 export const runtime = 'nodejs';
 
@@ -10,12 +11,9 @@ export const runtime = 'nodejs';
  * address, the shipping methods we offer, fees in paise. We ship across India by courier (iThink),
  * prepaid or cash on delivery (MAGIC_COD / COD_FEE_INR). Razorpay sends the request without authentication, as documented.
  */
-async function readBody(request) {
-  try { return await request.json(); } catch { return {}; }
-}
-
 async function handle(request) {
-  const body = await readBody(request);
+  const body = await readMagicBody(request);
+  console.log('[magic shipping]', request.method, JSON.stringify({ keys: Object.keys(body), addresses: (body.addresses || []).length }));
   const fee = Math.round(Number(SHIPPING_INR || 0) * 100);
   const cod = codOffered(), codFee = Math.round(codFeeInr() * 100);
   const addresses = (Array.isArray(body?.addresses) ? body.addresses : []).map((a) => {
