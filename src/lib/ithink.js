@@ -127,7 +127,7 @@ export async function shipOrder(db, orderId) {
     country: 'India',
     phone: String(a.phone || ''),
     alt_phone: '',
-    email: order.profiles?.email || '',
+    email: order.profiles?.email || order.email || '',
     is_billing_same_as_shipping: 'yes',
     billing_name: a.name || '',
     billing_company_name: '',
@@ -140,7 +140,7 @@ export async function shipOrder(db, orderId) {
     billing_country: 'India',
     billing_phone: String(a.phone || ''),
     billing_alt_phone: '',
-    billing_email: order.profiles?.email || '',
+    billing_email: order.profiles?.email || order.email || '',
     products: (order.items || []).map((i) => ({
       product_name: i.name || 'Transform Performance Energy',
       product_sku: i.product_id || '',

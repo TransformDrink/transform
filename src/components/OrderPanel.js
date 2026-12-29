@@ -6,12 +6,14 @@ import { inr } from '@/lib/format';
 import { quote, INTERVAL_LABEL, MRP_PER_CAN, packName, packLine } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 import Checkout, { ensureSignedIn } from './Checkout';
+import { payWithMagic } from '@/lib/magicCheckout';
 import ProductDetails from './ProductDetails';
 
 const money = (n) => inr(n);
 
-/** Product page order panel: pick a pack, one-time or subscribe, then Buy now or Add to cart. */
-export default function OrderPanel({ products }) {
+/** Product page order panel: pick a pack, one-time or subscribe, then Buy now or Add to cart.
+ * `magic`: Razorpay Magic Checkout is on, so Buy now opens payment straight away (no sign-in, no address form). */
+export default function OrderPanel({ products, magic = false }) {
   const router = useRouter();
   const cart = useCart();
   const [productId, setProductId] = useState((products.find((p) => p.pack_size === 24) || products[0])?.id);
@@ -20,6 +22,7 @@ export default function OrderPanel({ products }) {
   const [qty, setQty] = useState(1);
   const [step, setStep] = useState('pack'); // pack | checkout
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   const product = useMemo(() => products.find((p) => p.id === productId) || products[0], [products, productId]);
   const canSubscribe = !!product?.sub_price_inr && (product.sub_intervals || []).length > 0;
@@ -33,10 +36,17 @@ export default function OrderPanel({ products }) {
   async function buyNow(e) {
     e.preventDefault();
     if (!q || busy) return;
-    setBusy(true);
+    setBusy(true); setError('');
     try {
-      if (await ensureSignedIn(router, '/product')) setStep('checkout');
-    } finally { setBusy(false); }
+      if (effectiveMode === 'subscribe') {
+        if (await ensureSignedIn(router, '/product')) setStep('checkout');
+        setBusy(false);
+      } else if (magic) {
+        await payWithMagic({ lines: [{ product, qty }], router, onCancel: () => setBusy(false), onError: (m) => { setBusy(false); setError(m); } });
+      } else {
+        setStep('checkout'); setBusy(false);
+      }
+    } catch (err) { setBusy(false); setError(err.message); }
   }
 
   function addToCart() {
@@ -106,6 +116,7 @@ export default function OrderPanel({ products }) {
         <button type="submit" className="btn lg" disabled={!q || busy}>
           {busy ? 'One moment…' : !q ? 'Coming soon' : effectiveMode === 'subscribe' ? `Subscribe · ${money(q.total)}` : `Buy now · ${money(q.total)}`}
         </button>
+        {error && <p className="note err" role="alert">{error}</p>}
       </div>
       {effectiveMode === 'once' && once && (
         <button type="button" className="linkbtn" onClick={addToCart}>Add to cart instead</button>

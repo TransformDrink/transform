@@ -9,7 +9,7 @@ export default function SignInForm() {
   const router = useRouter();
   const next = params.get('next') || '/dashboard';
   const [mode, setMode] = useState('signin'); // signin | signup
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => params.get('email') || '');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const NOT_HERE = 'This account cannot be used on the website.';

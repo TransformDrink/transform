@@ -2,6 +2,7 @@ import Link from 'next/link';
 import OrderPanel from '@/components/OrderPanel';
 import ProductGallery from '@/components/ProductGallery';
 import { getProducts } from '@/lib/products';
+import { magicEnabled } from '@/lib/checkout';
 
 export const metadata = {
   title: 'Transform Citrus Blue · Packs of 6, 12 & 24 | Transform Performance Energy',
@@ -18,7 +19,7 @@ export default async function ProductPage() {
         <div className="wrap">
           <div className="pdp">
             <ProductGallery />
-            <OrderPanel products={products} />
+            <OrderPanel products={products} magic={magicEnabled()} />
           </div>
         </div>
       </section>

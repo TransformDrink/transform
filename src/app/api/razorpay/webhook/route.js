@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyWebhookSignature } from '@/lib/razorpay/server';
-import { shipOrder } from '@/lib/ithink';
 import { parseNotes } from '@/lib/orders';
-import { redeemCoupon } from '@/lib/coupons';
+import { finalizePaidOrder } from '@/lib/checkout';
 import { handleSubscriptionEvent } from '@/lib/subscriptions';
 
 export const runtime = 'nodejs';
@@ -12,7 +11,7 @@ export const runtime = 'nodejs';
  * POST /api/razorpay/webhook — backup for payments that completed but never hit /verify
  * (closed tab, network drop), and the only path for recurring subscription charges.
  * Configure in Razorpay Dashboard → Settings → Webhooks with events payment.captured,
- * payment.failed and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
+ * payment.failed, order.paid and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
  */
 export async function POST(request) {
   const raw = await request.text();
@@ -28,18 +27,20 @@ export async function POST(request) {
     return NextResponse.json({ ok: true });
   }
 
+  // Magic Checkout sends order.paid (with the order entity); a captured payment carries its order id.
+  if (event.event === 'order.paid') {
+    const o = event?.payload?.order?.entity, p = event?.payload?.payment?.entity;
+    if (o?.id) await finalizePaidOrder(db, { rzpOrderId: o.id, paymentId: p?.id || o.id });
+    return NextResponse.json({ ok: true });
+  }
+
   const payment = event?.payload?.payment?.entity;
   if (!payment?.order_id) return NextResponse.json({ ok: true });
 
   if (event.event === 'payment.captured') {
     // Also revives an order that was auto-cancelled as stale but paid afterwards (tab left open overnight).
-    const { data: marked } = await db.from('orders').update({ status: 'paid', payment_ref: payment.id })
-      .eq('razorpay_order_id', payment.order_id).in('status', ['pending', 'cancelled']).is('payment_ref', null)
-      .select('id, coupon_code');
-    // This webhook may get there before /verify (closed tab): do the one-time work here.
-    if (marked?.[0]) await redeemCoupon(db, marked[0].coupon_code);
-    const { data: o } = await db.from('orders').select('id, awb').eq('razorpay_order_id', payment.order_id).maybeSingle();
-    if (o && !o.awb) await shipOrder(db, o.id);
+    // This webhook may get there before /verify (closed tab): the one-time work happens in finalizePaidOrder.
+    await finalizePaidOrder(db, { rzpOrderId: payment.order_id, paymentId: payment.id });
   } else if (event.event === 'payment.failed') {
     // Record the last failure inside the notes JSON so a retry on the same order keeps its subscription details.
     const { data: o } = await db.from('orders').select('id, notes').eq('razorpay_order_id', payment.order_id).eq('status', 'pending').maybeSingle();

@@ -26,13 +26,17 @@ const EMPTY = Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, '']));
 /**
  * Delivery details + Razorpay payment for a set of lines.
  * lines: [{ product, qty }]; mode 'once' (any number of lines) or 'subscribe' (exactly one line).
- * The caller shows this only once the customer is signed in (see ensureSignedIn()).
+ * One-time orders need no account: a guest types an email with the address and the order is
+ * attached to an account (found or created by that email) once it is paid. Subscriptions need a
+ * signed-in customer (see ensureSignedIn()).
  */
 export default function Checkout({ lines, mode = 'once', interval = 30, onBack, backLabel = '← Back', returnTo = '/' }) {
   const router = useRouter();
   const { clear } = useCart();
   const ref = useRef(null);
   const [addr, setAddr] = useState(EMPTY);
+  const [email, setEmail] = useState('');
+  const [guest, setGuest] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState(true);
   const [fieldErr, setFieldErr] = useState({});
@@ -49,7 +53,13 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     (async () => {
       const supabase = createClient();
       const user = await getCustomer(supabase);
-      if (!user) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
+      if (!user) {
+        if (mode === 'subscribe') { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
+        if (!active) return;
+        setGuest(true); setEditing(true); setLoaded(true);
+        setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        return;
+      }
       const { data: p } = await supabase.from('profiles').select('full_name, phone, address_line, city, pincode').eq('id', user.id).maybeSingle();
       const saved = normalizeAddress({ ...EMPTY, ...(p || {}) });
       if (!saved.full_name && user.user_metadata?.full_name) saved.full_name = user.user_metadata.full_name;
@@ -60,7 +70,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
       setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     })();
     return () => { active = false; };
-  }, [router, returnTo]);
+  }, [router, returnTo, mode]);
 
   const quotes = lines.map((l) => ({ ...l, q: quote(l.product, { mode, qty: l.qty }) }));
   const subtotal = quotes.reduce((s, l) => s + (l.q?.subtotal || 0), 0);
@@ -74,7 +84,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
   function orderBody() {
     return mode === 'subscribe'
       ? { product_id: lines[0].product.id, qty: lines[0].qty, mode: 'subscribe', interval_days: interval, address: normalizeAddress(addr), coupon: coupon?.code || '' }
-      : { items: lines.map((l) => ({ product_id: l.product.id, qty: l.qty })), mode: 'once', address: normalizeAddress(addr), coupon: coupon?.code || '' };
+      : { items: lines.map((l) => ({ product_id: l.product.id, qty: l.qty })), mode: 'once', address: normalizeAddress(addr), coupon: coupon?.code || '', email: email.trim() };
   }
 
   async function applyCoupon() {
@@ -84,7 +94,6 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     try {
       const res = await fetch('/api/coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...orderBody(), coupon: c }) });
       const data = await res.json();
-      if (res.status === 401) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
       if (!res.ok) throw new Error(data.error || 'That code did not work.');
       setCoupon(data); setCode('');
     } catch (err) {
@@ -103,13 +112,14 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     e.preventDefault();
     if (busy || !lines.length) return;
     const errs = validateAddress(addr);
+    if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = 'Enter a valid email for your order confirmation.';
     if (Object.keys(errs).length) { setFieldErr(errs); setEditing(true); return; }
     setError('');
     setBusy(true);
     try {
       const res = await fetch('/api/razorpay/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderBody()) });
       const data = await res.json();
-      if (res.status === 401) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
+      if (res.status === 401 && mode === 'subscribe') { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
       if (!res.ok) {
         if (data.field === 'coupon') { setCoupon(null); setCouponErr(data.error); }
         else if (data.field) { setFieldErr({ [data.field]: data.error }); setEditing(true); }
@@ -131,7 +141,8 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
             if (!v.ok || !vd.success) throw new Error(vd.error || 'Payment could not be verified.');
             trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal: subtotal - discount, shipping: SHIPPING_INR, mode });
             if (mode === 'once') clear();
-            router.push('/dashboard?paid=' + (vd.order_id || '') + (vd.subscription_id ? '&sub=' + vd.subscription_id : ''));
+            if (mode === 'once') router.push(`/order/${vd.order_id}?t=${vd.token || ''}`);
+            else router.push('/dashboard?paid=' + (vd.order_id || '') + (vd.subscription_id ? '&sub=' + vd.subscription_id : ''));
             router.refresh();
           } catch (err) {
             setBusy(false);
@@ -159,11 +170,18 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     <form ref={ref} className="order checkout" noValidate aria-label="Delivery details" onSubmit={pay}>
       <p className="k">Checkout · step 2 of 2</p>
       <h2>Delivery details</h2>
-      <p className="lead">Where should we send your order? We&apos;ll save this to your account for next time.</p>
+      <p className="lead">{guest ? 'No account needed. Your confirmation and tracking link go to this email.' : 'Where should we send your order? We\u2019ll save this to your account for next time.'}</p>
 
       <div className="addr">
         {!loaded ? <p className="muted">Loading your saved address…</p> : editing ? (
           <>
+            {guest && (
+              <label className={fieldErr.email ? 'bad' : ''}>
+                Email
+                <input name="email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (fieldErr.email) setFieldErr((f) => ({ ...f, email: undefined })); }} autoComplete="email" inputMode="email" placeholder="you@example.com" aria-invalid={fieldErr.email ? 'true' : undefined} />
+                {fieldErr.email && <small>{fieldErr.email}</small>}
+              </label>
+            )}
             <div className="row2">
               {field('full_name', 'Full name', { autoComplete: 'name', placeholder: 'Who receives the delivery' })}
               {field('phone', 'Mobile number', { autoComplete: 'tel', inputMode: 'tel', placeholder: '10-digit mobile', maxLength: 14 })}

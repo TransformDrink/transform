@@ -33,7 +33,7 @@ export default async function AdminOverview() {
     db.from('orders').select('status, total_inr, created_at, awb, shipment_status, user_id'),
     db.from('contact_messages').select('status'),
     db.from('distributor_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
-    db.from('orders').select('id, created_at, total_inr, status, items, profiles(full_name, email)').order('created_at', { ascending: false }).limit(6),
+    db.from('orders').select('id, created_at, total_inr, status, items, email, shipping_address, profiles(full_name, email)').order('created_at', { ascending: false }).limit(6),
     db.from('contact_messages').select('id, name, email, subject, message, created_at, status').order('created_at', { ascending: false }).limit(4),
   ]);
 
@@ -141,7 +141,7 @@ export default async function AdminOverview() {
                   {recentOrders.data.map((o) => (
                     <tr key={o.id}>
                       <td><span className="id">#{short(o.id)}</span></td>
-                      <td><div className="who"><Avatar name={o.profiles?.full_name} email={o.profiles?.email} /><div><b>{o.profiles?.full_name || o.profiles?.email || '—'}</b></div></div></td>
+                      <td><div className="who"><Avatar name={o.profiles?.full_name || o.shipping_address?.name} email={o.profiles?.email || o.email} /><div><b>{o.profiles?.full_name || o.shipping_address?.name || o.profiles?.email || o.email || '—'}</b></div></div></td>
                       <td className="muted">{(o.items || []).map((i) => `${i.qty}× ${i.name}`).join(', ') || '—'}</td>
                       <td className="muted">{date(o.created_at)}</td>
                       <td className="num"><b>{inr(o.total_inr)}</b></td>

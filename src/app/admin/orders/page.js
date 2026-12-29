@@ -46,7 +46,7 @@ export default async function Orders({ searchParams }) {
                 {rows.map((o) => (
                   <tr key={o.id}>
                     <td>
-                      <Who name={o.profiles?.full_name} email={o.profiles?.email} sub={o.profiles?.email} />
+                      <Who name={o.profiles?.full_name || o.shipping_address?.name} email={o.profiles?.email || o.email} sub={o.profiles?.email || o.email || (o.shipping_address?.phone ? `+91 ${o.shipping_address.phone}` : null)} />
                       <div className="meta"><span className="id">#{short(o.id)}</span> · {date(o.created_at)}</div>
                     </td>
                     <td>

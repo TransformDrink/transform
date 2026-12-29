@@ -6,14 +6,16 @@ import { useRouter } from 'next/navigation';
 import { inr } from '@/lib/format';
 import { quote, SHIPPING_INR, packName } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
-import Checkout, { ensureSignedIn } from './Checkout';
+import Checkout from './Checkout';
+import { payWithMagic } from '@/lib/magicCheckout';
 
 /** Cart page body: lines with quantity controls, totals, and checkout. */
-export default function CartView({ products }) {
+export default function CartView({ products, magic = false }) {
   const router = useRouter();
   const cart = useCart();
   const [step, setStep] = useState('cart');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   const lines = cart.items
     .map((l) => ({ product: products.find((p) => p.id === l.product_id), qty: Number(l.qty) }))
@@ -24,8 +26,11 @@ export default function CartView({ products }) {
 
   async function checkout() {
     if (!lines.length || busy) return;
-    setBusy(true);
-    try { if (await ensureSignedIn(router, '/cart')) setStep('checkout'); } finally { setBusy(false); }
+    setBusy(true); setError('');
+    if (!magic) { setStep('checkout'); setBusy(false); return; }
+    try {
+      await payWithMagic({ lines, router, onDone: () => cart.clear(), onCancel: () => setBusy(false), onError: (m) => { setBusy(false); setError(m); } });
+    } catch (err) { setBusy(false); setError(err.message); }
   }
 
   if (step === 'checkout') {
@@ -82,6 +87,7 @@ export default function CartView({ products }) {
           <small>Prices include GST. Want a subscription? Set it up on the <Link href="/product">product page</Link>.</small>
         </div>
         <button type="button" className="btn lg" onClick={checkout} disabled={busy}>{busy ? 'One moment…' : `Checkout · ${inr(total)}`}</button>
+        {error && <p className="note err" role="alert">{error}</p>}
         <Link href="/product" className="back">← Continue shopping</Link>
         <p className="fine">Secure payments by Razorpay · UPI, cards, net banking, wallets</p>
       </aside>
