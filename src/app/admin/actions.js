@@ -8,6 +8,7 @@ import { shipOrder } from '@/lib/ithink';
 import { normalizeCode } from '@/lib/coupons';
 import { normalizeAddress } from '@/lib/address';
 import { cancelSubscription } from '@/lib/subscriptions';
+import { parseLatLng, STORE_TYPES } from '@/lib/stores';
 
 async function requireAdmin() {
   const { user, profile } = await getSession();
@@ -147,4 +148,67 @@ export async function adminCancelSubscription(id) {
   try { await cancelSubscription(db, sub); }
   catch (e) { console.error('adminCancelSubscription', e?.error?.description || e?.message); redirect('/admin/subscriptions?error=' + encodeURIComponent('Razorpay refused: ' + (e?.error?.description || 'try again'))); }
   revalidatePath('/admin/subscriptions'); revalidatePath('/dashboard');
+}
+
+/* ---------- stores (store locator) ---------- */
+const str = (v) => (v == null ? '' : String(v).trim());
+
+/** Coordinates from a Google Maps link; short links (maps.app.goo.gl, goo.gl/maps) are followed to the full URL first. */
+async function coordsFromMapsLink(link) {
+  if (!link) return null;
+  const direct = parseLatLng(link);
+  if (direct) return direct;
+  if (!/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co|maps\.google\.[a-z.]+|www\.google\.[a-z.]+\/maps)/i.test(link)) return null;
+  let url = link;
+  for (let hop = 0; hop < 4; hop++) {
+    let res;
+    try { res = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0' } }); } catch { return null; }
+    const found = parseLatLng(url);
+    if (found) return found;
+    const next = res.headers.get('location');
+    if (!next) return parseLatLng(res.url || '') || null;
+    url = new URL(next, url).toString();
+  }
+  return parseLatLng(url);
+}
+
+export async function saveStore(formData) {
+  const db = await requireAdmin();
+  const id = str(formData.get('id')) || null;
+  const back = id ? `/admin/stores?edit=${id}` : '/admin/stores?add=1';
+  const fail = (msg) => redirect(`${back}&error=${encodeURIComponent(msg)}`);
+  const row = {
+    name: str(formData.get('name')), type: str(formData.get('type')) || 'Nutrition store',
+    address: str(formData.get('address')), area: str(formData.get('area')) || null,
+    city: str(formData.get('city')), state: str(formData.get('state')),
+    pincode: str(formData.get('pincode')) || null, phone: str(formData.get('phone')).replace(/[^\d+ ]/g, '') || null,
+    hours: str(formData.get('hours')) || null,
+    active: formData.get('active') === 'on', sort: Number(formData.get('sort') || 0),
+  };
+  if (!row.name || !row.address || !row.city || !row.state) fail('Name, address, city and state are required.');
+  if (!STORE_TYPES.includes(row.type)) row.type = 'Other';
+  if (row.pincode && !/^[1-9]\d{5}$/.test(row.pincode)) fail('PIN code must be 6 digits.');
+  // Coordinates: typed lat/lng, else parsed from a pasted Google Maps link.
+  const lat = Number(formData.get('lat')), lng = Number(formData.get('lng'));
+  const typed = formData.get('lat') && formData.get('lng') && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  const fromLink = await coordsFromMapsLink(str(formData.get('maps_link')));
+  const coords = fromLink || typed;
+  if (!coords || Math.abs(coords.lat) > 90 || Math.abs(coords.lng) > 180) fail('Paste a Google Maps link (with @lat,lng in it) or type the latitude and longitude.');
+  row.lat = coords.lat; row.lng = coords.lng;
+  const { error } = id ? await db.from('stores').update(row).eq('id', id) : await db.from('stores').insert(row);
+  if (error) fail(error.code === '42P01' ? 'Run supabase/stores.sql first.' : error.message);
+  revalidatePath('/admin/stores'); revalidatePath('/stores');
+  redirect('/admin/stores');
+}
+
+export async function setStoreActive(id, active) {
+  const db = await requireAdmin();
+  await db.from('stores').update({ active }).eq('id', id);
+  revalidatePath('/admin/stores'); revalidatePath('/stores');
+}
+
+export async function deleteStore(id) {
+  const db = await requireAdmin();
+  await db.from('stores').delete().eq('id', id);
+  revalidatePath('/admin/stores'); revalidatePath('/stores');
 }

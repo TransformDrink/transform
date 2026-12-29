@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { STORES, CITIES, distanceKm, mapsUrl, embedUrl } from '@/lib/stores';
+import { distanceKm, mapsUrl, embedUrl } from '@/lib/stores';
 
 const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
-export default function StoreLocator() {
+export default function StoreLocator({ stores: STORES = [] }) {
+  const CITIES = useMemo(() => [...new Set(STORES.map((s) => s.city))], [STORES]);
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
   const [here, setHere] = useState(null);
@@ -17,7 +18,7 @@ export default function StoreLocator() {
     let rows = STORES.filter((s) => (!city || s.city === city) && (!nq || norm(`${s.name} ${s.area} ${s.city} ${s.state} ${s.pincode} ${s.address} ${s.type}`).includes(nq)));
     if (here) rows = rows.map((s) => ({ ...s, km: distanceKm(here, s) })).sort((a, b) => a.km - b.km);
     return rows;
-  }, [q, city, here]);
+  }, [q, city, here, STORES]);
 
   const selected = list.find((s) => s.id === sel) || list[0];
 
