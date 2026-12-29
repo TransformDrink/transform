@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { inr, date, short } from '@/lib/format';
 import { Avatar, Empty, Head, tally } from './ui';
+import { expireStalePendingOrders } from '@/lib/orders';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 const PAID = ['paid', 'packed', 'shipped', 'delivered'];
@@ -10,6 +11,7 @@ function since(days) { return new Date(Date.now() - days * DAY).toISOString(); }
 
 export default async function AdminOverview() {
   const db = createAdminClient();
+  await expireStalePendingOrders(db);
   const weekAgo = since(7);
   const [users, newUsers, orders, msgs, recentOrders, recentMsgs] = await Promise.all([
     db.from('profiles').select('*', { count: 'exact', head: true }),

@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { razorpay } from '@/lib/razorpay/server';
 import { quote } from '@/lib/pricing';
 import { normalizeAddress, validateAddress } from '@/lib/address';
+import { expireStalePendingOrders, findReusablePendingOrder } from '@/lib/orders';
 
 export const runtime = 'nodejs';
 
@@ -61,45 +62,67 @@ export async function POST(request) {
   const { error: profErr } = await supabase.from('profiles').update(address).eq('id', user.id);
   if (profErr) return NextResponse.json({ error: 'Could not save your delivery address.' }, { status: 500 });
 
-  const { data: order, error: dbErr } = await supabase.from('orders').insert({
-    user_id: user.id,
-    status: 'pending',
-    items: lines.map((l) => ({ product_id: l.product.id, name: `${l.product.name} · ${l.product.variant}`, pack_size: l.product.pack_size, qty: l.qty, price_inr: l.q.price, mrp_inr: l.q.mrp, mode: l.q.mode })),
-    subtotal_inr: subtotal,
-    shipping_inr: shipping,
-    total_inr: total,
-    shipping_address: { name: address.full_name, phone: address.phone, line: address.address_line, city: address.city, pincode: address.pincode },
-    notes: subscribe ? JSON.stringify({ subscribe: true, interval_days: intervalDays, price_inr: q.price, qty }) : null,
-  }).select('id').single();
-  if (dbErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
+  const admin = createAdminClient();
+  const items = lines.map((l) => ({ product_id: l.product.id, name: `${l.product.name} · ${l.product.variant}`, pack_size: l.product.pack_size, qty: l.qty, price_inr: l.q.price, mrp_inr: l.q.mrp, mode: l.q.mode }));
+  const shippingAddress = { name: address.full_name, phone: address.phone, line: address.address_line, city: address.city, pincode: address.pincode };
+  const notes = subscribe ? JSON.stringify({ subscribe: true, interval_days: intervalDays, price_inr: q.price, qty }) : null;
 
-  let rzpOrder;
-  try {
-    rzpOrder = await razorpay().orders.create({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt: order.id,
-      payment_capture: 1,
-      notes: { order_id: order.id, user_id: user.id, product: lines.map((l) => `${l.product.name} x${l.qty}`).join(', ').slice(0, 250), qty: String(lines.reduce((s, l) => s + l.qty, 0)), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : ''), ship_to: `${address.full_name}, ${address.address_line}, ${address.city} ${address.pincode}`, phone: address.phone },
-    });
-  } catch (e) {
-    // Don't leave a dangling pending order when the gateway refused to create one.
-    await createAdminClient().from('orders').delete().eq('id', order.id);
-    const authFail = e?.statusCode === 401;
-    return NextResponse.json({ error: authFail ? 'Payment gateway authentication failed.' : 'Payment gateway error. Please try again.' }, { status: 502 });
+  // A retry after a closed popup or a declined payment reuses the pending order (and its
+  // Razorpay order) instead of leaving a second pending row behind. Stale ones are cancelled first.
+  await expireStalePendingOrders(admin);
+  const prior = await findReusablePendingOrder(admin, { userId: user.id, items, totalInr: total, intervalDays });
+  let orderId = null, rzpOrderId = null;
+  if (prior) {
+    let rzpStatus = null;
+    try { rzpStatus = (await razorpay().orders.fetch(prior.razorpay_order_id))?.status; } catch { rzpStatus = null; }
+    if (rzpStatus && rzpStatus !== 'paid') {
+      await admin.from('orders').update({ shipping_address: shippingAddress, notes }).eq('id', prior.id);
+      orderId = prior.id; rzpOrderId = prior.razorpay_order_id;
+    }
   }
 
-  // RLS only lets admins update orders, so link the Razorpay order with the service-role client.
-  const { error: linkErr } = await createAdminClient().from('orders').update({ razorpay_order_id: rzpOrder.id }).eq('id', order.id);
-  if (linkErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
+  if (!orderId) {
+    const { data: order, error: dbErr } = await supabase.from('orders').insert({
+      user_id: user.id,
+      status: 'pending',
+      items,
+      subtotal_inr: subtotal,
+      shipping_inr: shipping,
+      total_inr: total,
+      shipping_address: shippingAddress,
+      notes,
+    }).select('id').single();
+    if (dbErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
+
+    let rzpOrder;
+    try {
+      rzpOrder = await razorpay().orders.create({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt: order.id,
+        payment_capture: 1,
+        notes: { order_id: order.id, user_id: user.id, product: lines.map((l) => `${l.product.name} x${l.qty}`).join(', ').slice(0, 250), qty: String(lines.reduce((s, l) => s + l.qty, 0)), subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : ''), ship_to: `${address.full_name}, ${address.address_line}, ${address.city} ${address.pincode}`, phone: address.phone },
+      });
+    } catch (e) {
+      // Don't leave a dangling pending order when the gateway refused to create one.
+      await admin.from('orders').delete().eq('id', order.id);
+      const authFail = e?.statusCode === 401;
+      return NextResponse.json({ error: authFail ? 'Payment gateway authentication failed.' : 'Payment gateway error. Please try again.' }, { status: 502 });
+    }
+
+    // RLS only lets admins update orders, so link the Razorpay order with the service-role client.
+    const { error: linkErr } = await admin.from('orders').update({ razorpay_order_id: rzpOrder.id }).eq('id', order.id);
+    if (linkErr) return NextResponse.json({ error: 'Could not start the order.' }, { status: 500 });
+    orderId = order.id; rzpOrderId = rzpOrder.id;
+  }
 
   return NextResponse.json({
-    order_id: rzpOrder.id,
-    amount: rzpOrder.amount,
-    currency: rzpOrder.currency,
+    order_id: rzpOrderId,
+    amount: amountPaise,
+    currency: 'INR',
     key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID,
     prefill: { name: address.full_name, email: user.email || '', contact: `+91${address.phone}` },
-    notes: { order_id: order.id },
+    notes: { order_id: orderId },
     description: lines.length === 1
       ? `${product.name} (${product.pack_size} cans) × ${qty}${subscribe ? ' · subscription, first delivery' : ''}`
       : `${lines.length} packs · ${lines.reduce((s, l) => s + l.qty, 0)} items`,

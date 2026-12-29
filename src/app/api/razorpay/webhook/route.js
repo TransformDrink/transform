@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyWebhookSignature } from '@/lib/razorpay/server';
 import { shipOrder } from '@/lib/ithink';
+import { parseNotes } from '@/lib/orders';
 
 export const runtime = 'nodejs';
 
@@ -22,11 +23,15 @@ export async function POST(request) {
 
   const db = createAdminClient();
   if (event.event === 'payment.captured') {
-    await db.from('orders').update({ status: 'paid', payment_ref: payment.id }).eq('razorpay_order_id', payment.order_id).eq('status', 'pending');
+    // Also revives an order that was auto-cancelled as stale but paid afterwards (tab left open overnight).
+    await db.from('orders').update({ status: 'paid', payment_ref: payment.id })
+      .eq('razorpay_order_id', payment.order_id).in('status', ['pending', 'cancelled']).is('payment_ref', null);
     const { data: o } = await db.from('orders').select('id, awb').eq('razorpay_order_id', payment.order_id).maybeSingle();
     if (o && !o.awb) await shipOrder(db, o.id);
   } else if (event.event === 'payment.failed') {
-    await db.from('orders').update({ notes: `payment_failed:${payment.error_code || ''}` }).eq('razorpay_order_id', payment.order_id).eq('status', 'pending');
+    // Record the last failure inside the notes JSON so a retry on the same order keeps its subscription details.
+    const { data: o } = await db.from('orders').select('id, notes').eq('razorpay_order_id', payment.order_id).eq('status', 'pending').maybeSingle();
+    if (o) await db.from('orders').update({ notes: JSON.stringify({ ...parseNotes(o.notes), payment_failed: payment.error_code || 'unknown', failed_at: new Date().toISOString() }) }).eq('id', o.id);
   }
   return NextResponse.json({ ok: true });
 }

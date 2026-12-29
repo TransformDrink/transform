@@ -2,12 +2,14 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { inr, date, short } from '@/lib/format';
 import { setOrderStatus, createShipment } from '../actions';
 import { Who, Empty, Head, tally } from '../ui';
+import { expireStalePendingOrders } from '@/lib/orders';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 
 export default async function Orders({ searchParams }) {
   const { status = 'all' } = await searchParams;
   const db = createAdminClient();
+  await expireStalePendingOrders(db);
   const [{ data: rows }, { data: statuses }] = await Promise.all([
     (() => {
       let q = db.from('orders').select('*, profiles(full_name, email, phone)').order('created_at', { ascending: false });
