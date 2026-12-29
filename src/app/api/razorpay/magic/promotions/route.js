@@ -31,10 +31,16 @@ const listPromotions = unstable_cache(async () => {
     }));
 }, ['magic-promotions'], { tags: ['coupons'], revalidate: 300 });
 
+/**
+ * Suggesting codes is behind MAGIC_SUGGEST_COUPONS=1: with a non-empty list Razorpay's window has shown
+ * "Coupons are unavailable" on this account, while an empty list (as on Rayve) leaves the customer a box
+ * to type the code, which ./apply checks.
+ */
 async function handle(request) {
   const body = await readMagicBody(request);
-  console.log('[magic promotions]', request.method, JSON.stringify({ keys: Object.keys(body), order_id: body.order_id }));
-  const promotions = await listPromotions();
+  const suggest = process.env.MAGIC_SUGGEST_COUPONS === '1';
+  console.log('[magic promotions]', request.method, JSON.stringify({ keys: Object.keys(body), order_id: body.order_id, suggest }));
+  const promotions = suggest ? await listPromotions() : [];
   return NextResponse.json({ promotions });
 }
 
