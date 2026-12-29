@@ -49,7 +49,6 @@ export default async function HqLayout({ children }) {
           </div>
           <div className="hq-links">
             <a href="/" target="_blank" rel="noopener">View site ↗</a>
-            <Link href="/dashboard">My account</Link>
             <form action={signOut}><button type="submit">Sign out</button></form>
           </div>
         </div>

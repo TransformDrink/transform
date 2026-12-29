@@ -19,6 +19,8 @@ export default async function Dashboard({ searchParams }) {
   const { paid } = await searchParams;
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/signin?next=/dashboard');
+  // Admin accounts live in HQ, not in the customer dashboard.
+  if (profile?.role === 'admin') redirect('/admin');
 
   const admin = createAdminClient();
   await Promise.all([expireStalePendingOrders(admin), syncShipments(admin, { userId: user.id })]);
