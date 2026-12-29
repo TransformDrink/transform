@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import OrderPanel from '@/components/OrderPanel';
-import ProductSlider from '@/components/ProductSlider';
+import ProductGallery from '@/components/ProductGallery';
 import { getProducts } from '@/lib/products';
 
 export const metadata = {
@@ -17,7 +17,7 @@ export default async function ProductPage() {
       <section id="buy">
         <div className="wrap">
           <div className="pdp">
-            <ProductSlider />
+            <ProductGallery />
             <OrderPanel products={products} />
           </div>
         </div>
