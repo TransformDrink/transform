@@ -40,13 +40,14 @@ export default async function Orders({ searchParams }) {
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
-              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Ship to</th><th className="num">Total</th><th>Payment</th><th>Shipment</th><th>Status</th><th className="act">Update</th></tr></thead>
+              <thead><tr><th>Customer</th><th>Items</th><th>Ship to</th><th className="num">Total</th><th>Shipment</th><th className="act">Status</th></tr></thead>
               <tbody>
                 {rows.map((o) => (
                   <tr key={o.id}>
-                    <td><span className="id">#{short(o.id)}</span></td>
-                    <td><Who name={o.profiles?.full_name} email={o.profiles?.email} sub={[o.profiles?.email, o.profiles?.phone].filter(Boolean).join(' · ')} /></td>
-                    <td className="muted">{date(o.created_at)}</td>
+                    <td>
+                      <Who name={o.profiles?.full_name} email={o.profiles?.email} sub={o.profiles?.email} />
+                      <div className="meta"><span className="id">#{short(o.id)}</span> · {date(o.created_at)}</div>
+                    </td>
                     <td>
                       <div className="items">
                         {(o.items || []).length ? (o.items || []).map((i, k) => (
@@ -58,14 +59,16 @@ export default async function Orders({ searchParams }) {
                       {o.shipping_address?.line ? (
                         <div className="ship">
                           <b>{o.shipping_address.name}</b>
-                          <span>{o.shipping_address.line}</span>
-                          <span>{o.shipping_address.city} {o.shipping_address.pincode}</span>
+                          <span>{o.shipping_address.line}, {o.shipping_address.city} {o.shipping_address.pincode}</span>
                           {o.shipping_address.phone && <span className="muted">+91 {o.shipping_address.phone}</span>}
                         </div>
                       ) : <span className="muted">No address</span>}
                     </td>
-                    <td className="num"><b>{inr(o.total_inr)}</b>{o.coupon_code && <span className="muted" style={{ display: 'block', fontSize: 12 }}>{o.coupon_code} −{inr(o.discount_inr)}</span>}</td>
-                    <td>{o.payment_ref ? <span className="id">{o.payment_ref}</span> : <span className="muted">—</span>}</td>
+                    <td className="num">
+                      <b>{inr(o.total_inr)}</b>
+                      {o.coupon_code && <span className="meta">{o.coupon_code} −{inr(o.discount_inr)}</span>}
+                      {o.payment_ref && <span className="meta id" title={o.payment_ref}>{o.payment_ref.replace(/^pay_/, '')}</span>}
+                    </td>
                     <td>
                       {o.awb ? (
                         <div className="ship">
@@ -75,17 +78,19 @@ export default async function Orders({ searchParams }) {
                         </div>
                       ) : ['pending', 'cancelled', 'refunded'].includes(o.status) ? <span className="muted">—</span> : (
                         <div className="ship">
-                          {o.shipment_error && <span className="muted" title={o.shipment_error}>Booking failed: {o.shipment_error.slice(0, 60)}{o.shipment_error.length > 60 ? '…' : ''}</span>}
+                          {o.shipment_error && <span className="muted" title={o.shipment_error}>Booking failed: {o.shipment_error.slice(0, 48)}{o.shipment_error.length > 48 ? '…' : ''}</span>}
                           <form action={createShipment.bind(null, o.id)}><button className="btn sm ghost-dark">{o.shipment_error ? 'Retry booking' : 'Book courier'}</button></form>
                         </div>
                       )}
                     </td>
-                    <td><span className={`pill-tag ${o.status}`}>{o.status}</span></td>
                     <td className="act">
-                      <form action={async (fd) => { 'use server'; await setOrderStatus(o.id, fd.get('status')); }} className="inline">
-                        <select name="status" defaultValue={o.status} aria-label="New status">{FLOW.map((s) => <option key={s}>{s}</option>)}</select>
-                        <button className="btn sm ghost-dark">Save</button>
-                      </form>
+                      <div className="status">
+                        <span className={`pill-tag ${o.status}`}>{o.status}</span>
+                        <form action={async (fd) => { 'use server'; await setOrderStatus(o.id, fd.get('status')); }} className="inline">
+                          <select name="status" defaultValue={o.status} aria-label="New status">{FLOW.map((s) => <option key={s}>{s}</option>)}</select>
+                          <button className="btn sm ghost-dark">Save</button>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 ))}

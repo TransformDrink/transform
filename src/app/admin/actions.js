@@ -6,6 +6,7 @@ import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { shipOrder } from '@/lib/ithink';
 import { normalizeCode } from '@/lib/coupons';
+import { normalizeAddress } from '@/lib/address';
 
 async function requireAdmin() {
   const { user, profile } = await getSession();
@@ -42,6 +43,25 @@ export async function setUserRole(id, role) {
   const db = await requireAdmin();
   await db.from('profiles').update({ role }).eq('id', id);
   revalidatePath('/admin/users');
+}
+
+export async function saveUserProfile(formData) {
+  const db = await requireAdmin();
+  const id = formData.get('id')?.toString();
+  if (!id) redirect('/admin/users');
+  const a = normalizeAddress({
+    full_name: formData.get('full_name'), phone: formData.get('phone'), address_line: formData.get('address_line'),
+    city: formData.get('city'), pincode: formData.get('pincode'),
+  });
+  const fail = (msg) => redirect(`/admin/users?edit=${id}&error=${encodeURIComponent(msg)}`);
+  if (a.phone && !/^[6-9]\d{9}$/.test(a.phone)) fail('Phone must be a 10-digit Indian mobile number.');
+  if (a.pincode && !/^[1-9]\d{5}$/.test(a.pincode)) fail('PIN code must be 6 digits.');
+  const row = { full_name: a.full_name || null, phone: a.phone || null, address_line: a.address_line || null, city: a.city || null, pincode: a.pincode || null };
+  const { error } = await db.from('profiles').update(row).eq('id', id);
+  if (error) fail(error.message);
+  revalidatePath('/admin/users');
+  revalidatePath('/admin/orders');
+  redirect('/admin/users');
 }
 
 export async function saveProduct(formData) {

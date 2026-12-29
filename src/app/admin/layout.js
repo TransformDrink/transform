@@ -4,7 +4,6 @@ import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { signOut } from '@/app/auth/actions';
 import AdminNav from './AdminNav';
-import { Avatar } from './ui';
 import './admin.css';
 
 export const metadata = {
@@ -40,7 +39,6 @@ export default async function HqLayout({ children }) {
 
         <div className="hq-foot">
           <div className="hq-user">
-            <Avatar name={profile?.full_name} email={user.email} role="admin" />
             <div>
               <b>{profile?.full_name || 'Admin'}</b>
               <span>{user.email}</span>
