@@ -37,7 +37,7 @@ export default async function Stores({ searchParams }) {
   const { edit, add, error } = await searchParams;
   const db = createAdminClient();
   const { data: rows, error: qErr } = await db.from('stores').select('*').order('sort').order('name');
-  const notReady = qErr?.code === '42P01';
+  const notReady = qErr?.code === '42P01' || qErr?.code === 'PGRST205' || /stores/.test(qErr?.message || '');
   const cities = [...new Set((rows || []).map((r) => r.city))];
 
   return (
@@ -47,7 +47,7 @@ export default async function Stores({ searchParams }) {
       </Head>
       {notReady && (
         <article className="card">
-          <h2>One-time setup</h2>
+          <h2>One-time setup needed</h2>
           <p className="muted">Run <code>supabase/stores.sql</code> in the Supabase SQL editor. Until then the site shows its built-in list.</p>
         </article>
       )}
