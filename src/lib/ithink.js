@@ -213,3 +213,61 @@ export async function trackAwb(awbList) {
   const res = await post(`${TRACK_BASE}/order/track.json`, { awb_number_list: awbList });
   return res?.data || {};
 }
+
+/**
+ * Map an iThink tracking record to our order pipeline.
+ * Returns { status, shipment_status } where status is null when the order status should not move.
+ */
+export function classifyTracking(t) {
+  const text = String(t?.current_status || '').toLowerCase();
+  const code = String(t?.current_status_code || '').toUpperCase();
+  if (code === 'DL' || /^delivered/.test(text)) return { status: 'delivered', shipment_status: 'delivered' };
+  if (/rto|return/.test(text) || code.startsWith('RTO')) return { status: null, shipment_status: 'rto' };
+  if (/cancel/.test(text) || code === 'CAN') return { status: null, shipment_status: 'cancelled' };
+  if (/undeliver|ndr|failed/.test(text) || code === 'UD' || code === 'NDR') return { status: 'shipped', shipment_status: 'undelivered' };
+  if (/out for delivery|in transit|picked|pickup done|dispatch|shipped|reached|arrived|bagged/.test(text) || ['PUD', 'IT', 'OFD', 'RAD', 'OT'].includes(code)) {
+    return { status: 'shipped', shipment_status: 'in_transit' };
+  }
+  return { status: null, shipment_status: null };
+}
+
+let lastSync = 0;
+/**
+ * Pull the latest courier status for booked orders that are not delivered yet and move them
+ * along the pipeline (paid/packed -> shipped -> delivered). Never throws. Throttled to once per
+ * minute per server instance so admin and dashboard loads don't hammer iThink; pass force for cron.
+ */
+export async function syncShipments(db, { userId = null, force = false, limit = 50 } = {}) {
+  if (!process.env.ITHINK_ACCESS_TOKEN || !process.env.ITHINK_SECRET_KEY) return { synced: 0 };
+  if (!force && Date.now() - lastSync < 60_000) return { synced: 0, throttled: true };
+  lastSync = Date.now();
+  try {
+    let q = db.from('orders').select('id, awb, status, shipment_status, shipped_at')
+      .not('awb', 'is', null).in('status', ['paid', 'packed', 'shipped']).order('created_at', { ascending: false }).limit(limit);
+    if (userId) q = q.eq('user_id', userId);
+    const { data: rows } = await q;
+    if (!rows?.length) return { synced: 0 };
+    let synced = 0;
+    for (let i = 0; i < rows.length; i += 10) {
+      const batch = rows.slice(i, i + 10);
+      const data = await trackAwb(batch.map((r) => r.awb).join(','));
+      for (const r of batch) {
+        const t = data[r.awb] || Object.values(data).find((x) => x?.awb_no === r.awb);
+        if (!t) continue;
+        const c = classifyTracking(t);
+        const patch = {};
+        if (c.shipment_status && c.shipment_status !== r.shipment_status) patch.shipment_status = c.shipment_status;
+        if (c.status === 'delivered' && r.status !== 'delivered') patch.status = 'delivered';
+        if (c.status === 'shipped' && (r.status === 'paid' || r.status === 'packed')) patch.status = 'shipped';
+        if ((c.status === 'shipped' || c.status === 'delivered') && !r.shipped_at) patch.shipped_at = new Date().toISOString();
+        if (!Object.keys(patch).length) continue;
+        const { error } = await db.from('orders').update(patch).eq('id', r.id);
+        if (!error) synced++;
+      }
+    }
+    return { synced };
+  } catch (e) {
+    console.error('syncShipments', e?.message || e);
+    return { synced: 0, error: String(e?.message || e) };
+  }
+}

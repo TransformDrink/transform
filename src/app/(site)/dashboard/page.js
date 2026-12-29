@@ -9,6 +9,7 @@ import { INTERVAL_LABEL } from '@/lib/pricing';
 import { formatAddress } from '@/lib/address';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { expireStalePendingOrders } from '@/lib/orders';
+import { syncShipments } from '@/lib/ithink';
 
 export const metadata = { title: 'Your account | Transform' };
 
@@ -19,7 +20,8 @@ export default async function Dashboard({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/signin?next=/dashboard');
 
-  await expireStalePendingOrders(createAdminClient());
+  const admin = createAdminClient();
+  await Promise.all([expireStalePendingOrders(admin), syncShipments(admin, { userId: user.id })]);
   const [{ data: orders }, { data: subs }] = await Promise.all([
     supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
     supabase.from('subscriptions').select('*, products(name, pack_size, price_inr, sub_price_inr, sub_intervals)').eq('user_id', user.id).order('created_at', { ascending: false }),

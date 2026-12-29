@@ -3,13 +3,14 @@ import { inr, date, short } from '@/lib/format';
 import { setOrderStatus, createShipment } from '../actions';
 import { Who, Empty, Head, tally } from '../ui';
 import { expireStalePendingOrders } from '@/lib/orders';
+import { syncShipments } from '@/lib/ithink';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 
 export default async function Orders({ searchParams }) {
   const { status = 'all' } = await searchParams;
   const db = createAdminClient();
-  await expireStalePendingOrders(db);
+  await Promise.all([expireStalePendingOrders(db), syncShipments(db)]);
   const [{ data: rows }, { data: statuses }] = await Promise.all([
     (() => {
       let q = db.from('orders').select('*, profiles(full_name, email, phone)').order('created_at', { ascending: false });
@@ -72,7 +73,7 @@ export default async function Orders({ searchParams }) {
                           <span className="id">{o.awb}</span>
                           {o.tracking_url && <a href={o.tracking_url} target="_blank" rel="noopener">Track ↗</a>}
                         </div>
-                      ) : o.status === 'pending' ? <span className="muted">—</span> : (
+                      ) : ['pending', 'cancelled', 'refunded'].includes(o.status) ? <span className="muted">—</span> : (
                         <div className="ship">
                           {o.shipment_error && <span className="muted" title={o.shipment_error}>Booking failed: {o.shipment_error.slice(0, 60)}{o.shipment_error.length > 60 ? '…' : ''}</span>}
                           <form action={createShipment.bind(null, o.id)}><button className="btn sm ghost-dark">{o.shipment_error ? 'Retry booking' : 'Book courier'}</button></form>

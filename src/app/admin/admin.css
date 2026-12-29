@@ -84,6 +84,8 @@
 .adm .tbl td.num b { font-weight: 600; }
 .adm .tbl th:last-child, .adm .tbl td:last-child { padding-right: 0; }
 .adm .tbl td.act { text-align: right; }
+.adm .tbl th.act, .adm .tbl td.act { position: sticky; right: 0; background: #fff; box-shadow: -12px 0 12px -10px rgba(10, 10, 40, .12); padding-left: 10px; }
+.adm .tbl td.act .inline { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
 .adm .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
 .adm .items { line-height: 1.45; }
 .adm .items div { white-space: nowrap; }
