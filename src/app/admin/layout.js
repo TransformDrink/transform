@@ -4,6 +4,7 @@ import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { signOut } from '@/app/auth/actions';
 import AdminNav from './AdminNav';
+import { Avatar } from './ui';
 import './admin.css';
 
 export const metadata = {
@@ -22,37 +23,40 @@ export default async function HqLayout({ children }) {
 
   const db = createAdminClient();
   const [pending, newMsgs, newEnq] = await Promise.all([
-    db.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    db.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'paid'),
     db.from('contact_messages').select('*', { count: 'exact', head: true }).eq('status', 'new'),
     db.from('distributor_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
 
   return (
     <div className="hq">
-      <header className="hq-top">
+      <aside className="hq-side">
         <Link href="/admin" className="hq-brand">
           <img src="/assets/logo.png" alt="" width="26" height="26" />
           <b>Transform</b><span>HQ</span>
         </Link>
-        <div className="hq-right">
-          <span className="hq-me">{user.email}</span>
-          <a href="/" target="_blank" rel="noopener">View site ↗</a>
-          <form action={signOut}><button type="submit">Sign out</button></form>
-        </div>
-      </header>
 
-      <section className="dash admin">
-        <div className="adm">
-          <aside className="adm-side">
-            <AdminNav counts={{ pending: pending.count || 0, messages: newMsgs.count || 0, distributors: newEnq.count || 0 }} />
-            <div className="adm-me">
+        <AdminNav counts={{ pending: pending.count || 0, messages: newMsgs.count || 0, distributors: newEnq.count || 0 }} />
+
+        <div className="hq-foot">
+          <div className="hq-user">
+            <Avatar name={profile?.full_name} email={user.email} role="admin" />
+            <div>
               <b>{profile?.full_name || 'Admin'}</b>
-              <div className="links"><Link href="/dashboard">My account</Link></div>
+              <span>{user.email}</span>
             </div>
-          </aside>
-          <div className="adm-main">{children}</div>
+          </div>
+          <div className="hq-links">
+            <a href="/" target="_blank" rel="noopener">View site ↗</a>
+            <Link href="/dashboard">My account</Link>
+            <form action={signOut}><button type="submit">Sign out</button></form>
+          </div>
         </div>
-      </section>
+      </aside>
+
+      <main className="hq-main adm">
+        <div className="adm-main">{children}</div>
+      </main>
     </div>
   );
 }

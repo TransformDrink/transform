@@ -6,8 +6,16 @@ export function initials(name, email) {
   return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : src.slice(0, 2).toUpperCase();
 }
 
+/** Stable 0-5 hue bucket from a name/email so the same person always gets the same colour. */
+function hue(name, email) {
+  const s = (name || email || '').toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % 6;
+}
+
 export function Avatar({ name, email, role }) {
-  return <span className={`av ${role === 'admin' ? 'admin' : ''}`} aria-hidden="true">{initials(name, email)}</span>;
+  return <span className={`av av-${hue(name, email)} ${role === 'admin' ? 'admin' : ''}`} aria-hidden="true">{initials(name, email)}</span>;
 }
 
 export function Who({ name, email, role, sub }) {
@@ -31,14 +39,15 @@ export function Empty({ title, children }) {
   );
 }
 
-export function Head({ title, children, aside }) {
+export function Head({ title, kick, children, aside }) {
   return (
     <header className="adm-head">
       <div>
+        {kick && <span className="kick">{kick}</span>}
         <h2>{title}</h2>
         {children && <p>{children}</p>}
       </div>
-      {aside}
+      {aside && <div className="adm-head-aside">{aside}</div>}
     </header>
   );
 }
