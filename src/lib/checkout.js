@@ -25,10 +25,17 @@ export function checkThankYouToken(orderId, token) {
 
 /* ---------- Magic Checkout order payload ---------- */
 const PACK_IMAGE = `${SITE_URL}/assets/can-white.webp`;
+/**
+ * The MRP strike-through inside Razorpay's window is behind MAGIC_SHOW_MRP=1: when the line items
+ * carry a price above offer_price, Razorpay treats the cart as already discounted and shows
+ * "Cart items are already at their best price" instead of the coupon box. The site itself still
+ * shows MRP and savings.
+ */
 export function magicLineItems(lines) {
+  const showMrp = process.env.MAGIC_SHOW_MRP === '1';
   return lines.map((l) => ({
     sku: l.product.id, variant_id: l.product.id,
-    price: Math.round(l.q.mrp * 100), offer_price: Math.round(l.q.price * 100), quantity: l.qty,
+    price: Math.round((showMrp ? l.q.mrp : l.q.price) * 100), offer_price: Math.round(l.q.price * 100), quantity: l.qty,
     name: `${l.product.name} (${l.product.pack_size} cans)`, description: `Transform Performance Energy · ${l.product.variant} · 330 ml`,
     image_url: PACK_IMAGE, product_url: `${SITE_URL}/product`,
     ...(l.product.weight_kg ? { weight: Math.round(Number(l.product.weight_kg) * 1000) } : {}),
