@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { shipOrder } from '@/lib/ithink';
 import { normalizeCode } from '@/lib/coupons';
 import { normalizeAddress } from '@/lib/address';
+import { cancelSubscription } from '@/lib/subscriptions';
 
 async function requireAdmin() {
   const { user, profile } = await getSession();
@@ -136,4 +137,14 @@ export async function deleteCoupon(id) {
   const db = await requireAdmin();
   await db.from('coupons').delete().eq('id', id);
   revalidatePath('/admin/coupons');
+}
+
+/** HQ: cancel a customer's subscription on Razorpay (no further debits) and mirror it here. */
+export async function adminCancelSubscription(id) {
+  const db = await requireAdmin();
+  const { data: sub } = await db.from('subscriptions').select('*').eq('id', id).maybeSingle();
+  if (!sub) return;
+  try { await cancelSubscription(db, sub); }
+  catch (e) { console.error('adminCancelSubscription', e?.error?.description || e?.message); redirect('/admin/subscriptions?error=' + encodeURIComponent('Razorpay refused: ' + (e?.error?.description || 'try again'))); }
+  revalidatePath('/admin/subscriptions'); revalidatePath('/dashboard');
 }

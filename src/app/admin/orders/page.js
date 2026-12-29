@@ -6,6 +6,7 @@ import { expireStalePendingOrders } from '@/lib/orders';
 import { syncShipments } from '@/lib/ithink';
 
 const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
+const cycleOf = (o) => { try { return JSON.parse(o.notes || '{}').cycle || 0; } catch { return 0; } };
 
 export default async function Orders({ searchParams }) {
   const { status = 'all' } = await searchParams;
@@ -51,7 +52,7 @@ export default async function Orders({ searchParams }) {
                     <td>
                       <div className="items">
                         {(o.items || []).length ? (o.items || []).map((i, k) => (
-                          <div key={k}>{i.qty}× {i.name}{i.mode === 'subscribe' && <span className="muted"> · subscription</span>}</div>
+                          <div key={k}>{i.qty}× {i.name}{i.mode === 'subscribe' && <span className="muted"> · subscription{cycleOf(o) ? ` · delivery ${cycleOf(o)}` : ''}</span>}</div>
                         )) : '—'}
                       </div>
                     </td>

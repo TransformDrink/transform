@@ -6,6 +6,7 @@ import { normalizeAddress, validateAddress } from '@/lib/address';
 import { expireStalePendingOrders, findReusablePendingOrder } from '@/lib/orders';
 import { buildLines } from '@/lib/checkoutLines';
 import { normalizeCode, validateCoupon } from '@/lib/coupons';
+import { startSubscriptionCheckout } from '@/lib/subscriptions';
 
 export const runtime = 'nodejs';
 
@@ -14,6 +15,8 @@ export const runtime = 'nodejs';
  * body: { items | product_id+qty, mode, interval_days, coupon?, address: { full_name, phone, address_line, city, pincode } }
  * Validates the delivery address, saves it to the profile, applies an optional coupon, then
  * creates (or reuses) a pending row in `orders` and a Razorpay order from server-side prices.
+ * In subscribe mode it creates a Razorpay Subscription instead (see lib/subscriptions.js) and
+ * returns `subscription_id` for Checkout.
  */
 export async function POST(request) {
   const supabase = await createClient();
@@ -27,7 +30,7 @@ export async function POST(request) {
   const built = await buildLines(supabase, body);
   if (built.error) return NextResponse.json({ error: built.error }, { status: 400 });
   const { lines, items, subscribe, intervalDays, subtotal, shipping } = built;
-  const product = lines[0].product, qty = lines[0].qty, q = lines[0].q;
+  const product = lines[0].product, qty = lines[0].qty;
   const admin = createAdminClient();
 
   // Optional discount code, validated server-side against the coupons table.
@@ -51,7 +54,17 @@ export async function POST(request) {
   if (profErr) return NextResponse.json({ error: 'Could not save your delivery address.' }, { status: 500 });
 
   const shippingAddress = { name: address.full_name, phone: address.phone, line: address.address_line, city: address.city, pincode: address.pincode };
-  const notes = subscribe ? JSON.stringify({ subscribe: true, interval_days: intervalDays, price_inr: q.price, qty }) : null;
+  const prefill = { name: address.full_name, email: user.email || '', contact: `+91${address.phone}` };
+  const key_id = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
+
+  if (subscribe) {
+    await expireStalePendingOrders(admin);
+    const r = await startSubscriptionCheckout(admin, { user, product, qty, intervalDays, items, subtotal, shipping, coupon, address, shippingAddress });
+    if (r.error) return NextResponse.json({ error: r.error }, { status: 502 });
+    return NextResponse.json({ ...r, currency: 'INR', key_id, prefill, notes: { order_id: r.order_id }, discount });
+  }
+
+  const notes = null;
   const couponCols = coupon ? { coupon_code: coupon.code, discount_inr: discount } : {};
 
   // A retry after a closed popup or a declined payment reuses the pending order (and its
@@ -96,7 +109,6 @@ export async function POST(request) {
           order_id: order.id, user_id: user.id,
           product: lines.map((l) => `${l.product.name} x${l.qty}`).join(', ').slice(0, 250),
           qty: String(lines.reduce((s, l) => s + l.qty, 0)),
-          subscribe: String(subscribe), interval_days: String(subscribe ? intervalDays : ''),
           coupon: coupon ? `${coupon.code} -${discount}` : '',
           ship_to: `${address.full_name}, ${address.address_line}, ${address.city} ${address.pincode}`, phone: address.phone,
         },
@@ -118,12 +130,12 @@ export async function POST(request) {
     order_id: rzpOrderId,
     amount: amountPaise,
     currency: 'INR',
-    key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID,
-    prefill: { name: address.full_name, email: user.email || '', contact: `+91${address.phone}` },
+    key_id,
+    prefill,
     notes: { order_id: orderId },
     discount,
     description: lines.length === 1
-      ? `${product.name} (${product.pack_size} cans) × ${qty}${subscribe ? ' · subscription, first delivery' : ''}`
+      ? `${product.name} (${product.pack_size} cans) × ${qty}`
       : `${lines.length} packs · ${lines.reduce((s, l) => s + l.qty, 0)} items`,
   });
 }

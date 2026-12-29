@@ -1,7 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { pauseSubscription, resumeSubscription, cancelSubscription } from '@/lib/subscriptions';
 
 export async function updateProfile(formData) {
   const supabase = await createClient();
@@ -19,32 +22,22 @@ export async function updateProfile(formData) {
   return { error: error?.message || null };
 }
 
+/** Pause, resume or cancel the customer's own subscription. The change is made on Razorpay first so no further debit happens. */
 export async function setSubscriptionStatus(id, status) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  await supabase.from('subscriptions').update({ status }).eq('id', id).eq('user_id', user.id);
-  revalidatePath('/dashboard');
-}
-
-export async function skipNextDelivery(id) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-  const { data: s } = await supabase.from('subscriptions').select('interval_days, next_delivery').eq('id', id).eq('user_id', user.id).single();
-  if (!s) return;
-  const d = new Date(s.next_delivery || Date.now());
-  d.setDate(d.getDate() + (s.interval_days || 30));
-  await supabase.from('subscriptions').update({ next_delivery: d.toISOString().slice(0, 10) }).eq('id', id).eq('user_id', user.id);
-  revalidatePath('/dashboard');
-}
-
-export async function setSubscriptionInterval(id, formData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-  const days = parseInt(formData.get('interval_days'), 10);
-  if (![14, 30].includes(days)) return;
-  await supabase.from('subscriptions').update({ interval_days: days }).eq('id', id).eq('user_id', user.id);
+  const db = createAdminClient();
+  const { data: sub } = await db.from('subscriptions').select('*').eq('id', id).eq('user_id', user.id).maybeSingle();
+  if (!sub) return;
+  try {
+    if (status === 'paused' && sub.status === 'active' && sub.razorpay_subscription_id) await pauseSubscription(db, sub);
+    else if (status === 'active' && sub.status === 'paused' && sub.razorpay_subscription_id) await resumeSubscription(db, sub);
+    else if (status === 'cancelled') await cancelSubscription(db, sub);
+  } catch (e) {
+    console.error('subscription', status, e?.error?.description || e?.message);
+    revalidatePath('/dashboard');
+    redirect('/dashboard?suberr=1');
+  }
   revalidatePath('/dashboard');
 }

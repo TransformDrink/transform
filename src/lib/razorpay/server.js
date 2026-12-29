@@ -23,3 +23,10 @@ export function verifyWebhookSignature(rawBody, signature) {
   const a = Buffer.from(expected), b = Buffer.from(String(signature || ''));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+/** Subscription checkout: HMAC-SHA256(payment_id|subscription_id, key_secret) must equal the signature. */
+export function verifySubscriptionSignature({ subscription_id, payment_id, signature }) {
+  const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(`${payment_id}|${subscription_id}`).digest('hex');
+  const a = Buffer.from(expected), b = Buffer.from(String(signature || ''));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}

@@ -31,6 +31,9 @@ export async function expireStalePendingOrders(db) {
   const cutoff = new Date(Date.now() - PENDING_TTL_HOURS * 3600 * 1000).toISOString();
   const { error } = await db.from('orders').update({ status: 'cancelled' }).eq('status', 'pending').lt('created_at', cutoff);
   if (error) console.error('expireStalePendingOrders', error.message);
+  // Subscriptions that never got their first payment are closed the same way (their Razorpay side expires too).
+  const { error: subErr } = await db.from('subscriptions').update({ status: 'expired', razorpay_status: 'expired' }).eq('status', 'created').lt('created_at', cutoff);
+  if (subErr && subErr.code !== '42703' && subErr.code !== '23514') console.error('expireStaleSubscriptions', subErr.message);
 }
 
 /**

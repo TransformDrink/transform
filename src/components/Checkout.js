@@ -6,7 +6,7 @@ import { trackPurchase } from '@/lib/track';
 import { createClient } from '@/lib/supabase/client';
 import { getCustomer } from '@/lib/supabase/customer';
 import { inr } from '@/lib/format';
-import { quote, SHIPPING_INR } from '@/lib/pricing';
+import { quote, SHIPPING_INR, INTERVAL_LABEL } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
 import { ADDRESS_FIELDS, isCompleteAddress, normalizeAddress, validateAddress } from '@/lib/address';
 
@@ -67,6 +67,9 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
   const mrpTotal = quotes.reduce((s, l) => s + (l.q ? l.q.mrp * l.qty : 0), 0);
   const discount = Math.min(coupon?.discount || 0, subtotal);
   const total = subtotal - discount + SHIPPING_INR;
+  const subscribing = mode === 'subscribe';
+  const perDelivery = subtotal + SHIPPING_INR;
+  const every = (INTERVAL_LABEL[interval] || `Every ${interval} days`).toLowerCase();
 
   function orderBody() {
     return mode === 'subscribe'
@@ -113,8 +116,11 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
         throw new Error(data.error || 'Could not start checkout.');
       }
       await loadRazorpay();
+      // One-time: a Razorpay Order. Subscription: a Razorpay Subscription (autopay mandate) whose
+      // first payment is today's delivery; Razorpay then debits each cycle on its own.
+      const ref = data.subscription_id ? { subscription_id: data.subscription_id } : { amount: data.amount, currency: data.currency, order_id: data.order_id };
       const rzp = new window.Razorpay({
-        key: data.key_id, amount: data.amount, currency: data.currency, order_id: data.order_id,
+        key: data.key_id, ...ref,
         name: 'Transform', description: data.description, image: '/assets/logo.png',
         prefill: data.prefill, notes: data.notes, theme: { color: '#11089B' },
         modal: { ondismiss: () => { setBusy(false); setError('Payment cancelled. Your order is still here when you are ready.'); } },
@@ -125,7 +131,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
             if (!v.ok || !vd.success) throw new Error(vd.error || 'Payment could not be verified.');
             trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal: subtotal - discount, shipping: SHIPPING_INR, mode });
             if (mode === 'once') clear();
-            router.push('/dashboard?paid=' + vd.order_id);
+            router.push('/dashboard?paid=' + (vd.order_id || '') + (vd.subscription_id ? '&sub=' + vd.subscription_id : ''));
             router.refresh();
           } catch (err) {
             setBusy(false);
@@ -204,17 +210,17 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
         {mrpTotal > subtotal && <div className="muted"><span>MRP {inr(mrpTotal)} · you save</span><b>{inr(mrpTotal - subtotal)}</b></div>}
         {discount > 0 && <div className="disc"><span>Coupon {coupon.code}</span><b>−{inr(discount)}</b></div>}
         <div><span>Delivery</span><b>{SHIPPING_INR ? inr(SHIPPING_INR) : 'Free'}</b></div>
-        <div className="total"><span>{mode === 'subscribe' ? (discount > 0 ? 'Charged today' : 'Charged today & each delivery') : 'Total'}</span><b>{inr(total)}</b></div>
-        {mode === 'subscribe' && discount > 0 && <div className="muted"><span>Each delivery after that</span><b>{inr(subtotal + SHIPPING_INR)}</b></div>}
-        <small>Prices include GST.</small>
+        <div className="total"><span>{subscribing ? 'First delivery · charged today' : 'Total'}</span><b>{inr(total)}</b></div>
+        {subscribing && <div className="muted"><span>Then {every}, on autopay</span><b>{inr(perDelivery)}</b></div>}
+        <small>Prices include GST.{subscribing ? ' Pause or cancel anytime from your account; nothing is charged after you cancel.' : ''}</small>
       </div>
 
       <button type="submit" className="btn lg" disabled={busy || !loaded || !lines.length}>
-        {busy ? 'Opening secure checkout…' : `Pay ${inr(total)} securely`}
+        {busy ? 'Opening secure checkout…' : subscribing ? `Subscribe · pay ${inr(total)} today` : `Pay ${inr(total)} securely`}
       </button>
       {error && <p className="note err" role="alert">{error}</p>}
       {onBack && <button type="button" className="back" onClick={onBack}>{backLabel}</button>}
-      <p className="fine">Secure payments by Razorpay · UPI, cards, net banking, wallets</p>
+      <p className="fine">{subscribing ? 'Secure autopay by Razorpay · UPI Autopay, cards' : 'Secure payments by Razorpay · UPI, cards, net banking, wallets'}</p>
     </form>
   );
 }

@@ -4,8 +4,9 @@ import { getSession } from '@/lib/supabase/server';
 import { signOut } from '@/app/auth/actions';
 import { inr, date, short } from '@/lib/format';
 import ProfileForm from './ProfileForm';
-import { setSubscriptionStatus, skipNextDelivery, setSubscriptionInterval } from './actions';
+import { setSubscriptionStatus } from './actions';
 import { INTERVAL_LABEL } from '@/lib/pricing';
+import { SUB_STATUS_LABEL } from '@/lib/subscriptions';
 import { formatAddress } from '@/lib/address';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { expireStalePendingOrders } from '@/lib/orders';
@@ -16,7 +17,7 @@ export const metadata = { title: 'Your account | Transform' };
 const STATUS = { pending: 'Pending', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
 
 export default async function Dashboard({ searchParams }) {
-  const { paid } = await searchParams;
+  const { paid, sub: paidSub, suberr } = await searchParams;
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/signin?next=/dashboard');
   // HQ accounts have no customer dashboard.
@@ -43,9 +44,10 @@ export default async function Dashboard({ searchParams }) {
         <form action={signOut}><button className="btn ghost-dark" type="submit">Sign out</button></form>
       </header>
 
+      {suberr && <div className="paid-banner">That change could not be made right now. Please try again in a minute or email info@drinktransform.com.</div>}
       {paid && (
         <div className="paid-banner">
-          Payment received — order #{short(paid)} is confirmed.
+          {paidSub ? <>Subscription started — your first delivery, order #{short(paid)}, is confirmed. The next one is charged automatically on autopay.</> : <>Payment received — order #{short(paid)} is confirmed.</>}
           {paidOrder?.shipping_address?.line ? <> Delivering to {paidOrder.shipping_address.name}, {formatAddress(paidOrder.shipping_address)}.</> : null}
           {paidOrder?.tracking_url ? <> <a href={paidOrder.tracking_url} target="_blank" rel="noopener">Track your shipment →</a></> : <> Your tracking link will appear below once the courier picks it up.</>}
         </div>
@@ -82,34 +84,28 @@ export default async function Dashboard({ searchParams }) {
         <article className="card">
           <h2>Subscription</h2>
           {!subs?.length ? (
-            <p className="muted">No active subscription. Monthly packs are coming soon — you&apos;ll be able to start one here.</p>
+            <p className="muted">No subscription yet. <Link href="/product">Subscribe to a pack</Link> and save 20% — it is delivered and charged automatically every cycle, and you can pause or cancel anytime.</p>
           ) : subs.map((s) => {
-            const charge = Number(s.price_inr ?? s.products?.sub_price_inr ?? 0) * (s.qty || 1);
-            const canChange = (s.products?.sub_intervals || []).length > 1;
+            const perDelivery = Number(s.price_inr ?? s.products?.sub_price_inr ?? 0) * (s.qty || 1) + Number(s.shipping_inr || 0);
+            const live = ['active', 'paused', 'halted'].includes(s.status);
             return (
             <div key={s.id} className="sub-row">
               <div>
                 <b>{s.products?.name || 'Pack'} · {s.products?.pack_size} cans{(s.qty || 1) > 1 ? ` × ${s.qty}` : ''}</b>
                 <div className="muted">
-                  {INTERVAL_LABEL[s.interval_days] || `Every ${s.interval_days} days`} · <span className={`pill-tag ${s.status}`}>{s.status}</span>
+                  {INTERVAL_LABEL[s.interval_days] || `Every ${s.interval_days} days`} · <span className={`pill-tag ${s.status}`}>{SUB_STATUS_LABEL[s.status] || s.status}</span>
+                  {s.paid_count > 0 ? ` · ${s.paid_count} ${s.paid_count === 1 ? 'delivery' : 'deliveries'} so far` : ''}
                 </div>
-                {s.status !== 'cancelled' && (
-                  <div className="muted">Next delivery <b>{date(s.next_delivery)}</b> · charge <b>{inr(charge)}</b>{s.status === 'active' ? ' · reminder emailed 3 days before' : ' · paused, nothing will be charged'}</div>
-                )}
+                {s.status === 'active' && s.next_delivery && <div className="muted">Next charge <b>{inr(perDelivery)}</b> on <b>{date(s.next_delivery)}</b>, then shipped the same day · autopay</div>}
+                {s.status === 'paused' && <div className="muted">Paused — nothing is charged until you resume.</div>}
+                {s.status === 'halted' && <div className="muted">The last autopay failed. Razorpay has emailed you a link to retry; the subscription continues once it goes through.</div>}
+                {s.status === 'created' && <div className="muted">Waiting for the first payment. If you closed the payment window, start again from the product page.</div>}
+                {s.status === 'cancelled' && <div className="muted">Cancelled — no further charges. Deliveries already paid for still ship.</div>}
               </div>
               <div className="actions">
-                {s.status === 'active' && <form action={skipNextDelivery.bind(null, s.id)}><button className="btn sm ghost-dark">Skip next</button></form>}
-                {canChange && s.status !== 'cancelled' && (
-                  <form action={setSubscriptionInterval.bind(null, s.id)} className="inline">
-                    <select name="interval_days" defaultValue={s.interval_days}>
-                      {s.products.sub_intervals.map((d) => <option key={d} value={d}>{INTERVAL_LABEL[d] || `Every ${d} days`}</option>)}
-                    </select>
-                    <button className="btn sm ghost-dark">Change</button>
-                  </form>
-                )}
                 {s.status === 'active' && <form action={setSubscriptionStatus.bind(null, s.id, 'paused')}><button className="btn sm ghost-dark">Pause</button></form>}
                 {s.status === 'paused' && <form action={setSubscriptionStatus.bind(null, s.id, 'active')}><button className="btn sm">Resume</button></form>}
-                {s.status !== 'cancelled' && <form action={setSubscriptionStatus.bind(null, s.id, 'cancelled')}><button className="btn sm ghost-dark">Cancel</button></form>}
+                {(live || s.status === 'created') && <form action={setSubscriptionStatus.bind(null, s.id, 'cancelled')}><button className="btn sm ghost-dark">Cancel</button></form>}
               </div>
             </div>
             );
