@@ -186,6 +186,7 @@
 /* status pills (admin palette) */
 .adm .pill-tag { font-weight: 600; font-size: 11.5px; letter-spacing: .02em; padding: 4px 10px; }
 .adm .pill-tag.paid { background: #E5F5EA; color: #176B3A; border-color: #BFE4CB; }
+.adm .pill-tag.placed { background: #FFF1E0; color: #8A4B00; border-color: #F3D5AE; }
 .adm .pill-tag.packed { background: #ECEEFF; color: #3B46C9; border-color: #CFD4FA; }
 .adm .pill-tag.shipped { background: var(--blue-soft); color: var(--blue); border-color: #D9DCF5; }
 .adm .pill-tag.cancelled { background: #FDEAEA; color: #B4231F; border-color: #F3C3C1; }
@@ -221,6 +222,7 @@
 .adm .legend small { color: var(--muted); }
 .adm .c-pending { background: #E0A93C; }
 .adm .c-paid { background: #2F9E5B; }
+.adm .c-placed { background: #D9822B; }
 .adm .c-packed { background: #6F7DF0; }
 .adm .c-shipped { background: var(--blue); }
 .adm .c-delivered { background: #176B3A; }

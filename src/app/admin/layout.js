@@ -23,7 +23,7 @@ export default async function HqLayout({ children }) {
 
   const db = createAdminClient();
   const [pending, newMsgs, newEnq] = await Promise.all([
-    db.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'paid'),
+    db.from('orders').select('*', { count: 'exact', head: true }).in('status', ['paid', 'placed']),
     db.from('contact_messages').select('*', { count: 'exact', head: true }).eq('status', 'new'),
     db.from('distributor_enquiries').select('*', { count: 'exact', head: true }).eq('status', 'new'),
   ]);

@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
  * POST /api/razorpay/webhook — backup for payments that completed but never hit /verify
  * (closed tab, network drop), and the only path for recurring subscription charges.
  * Configure in Razorpay Dashboard → Settings → Webhooks with events payment.captured,
- * payment.failed, order.paid and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
+ * payment.failed, order.paid, order.placed (COD) and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
  */
 export async function POST(request) {
   const raw = await request.text();
@@ -28,9 +28,9 @@ export async function POST(request) {
   }
 
   // Magic Checkout sends order.paid (with the order entity); a captured payment carries its order id.
-  if (event.event === 'order.paid') {
+  if (event.event === 'order.paid' || event.event === 'order.placed') {
     const o = event?.payload?.order?.entity, p = event?.payload?.payment?.entity;
-    if (o?.id) await finalizePaidOrder(db, { rzpOrderId: o.id, paymentId: p?.id || o.id });
+    if (o?.id) await finalizePaidOrder(db, { rzpOrderId: o.id, paymentId: p?.id || null, trusted: true });
     return NextResponse.json({ ok: true });
   }
 
@@ -40,7 +40,7 @@ export async function POST(request) {
   if (event.event === 'payment.captured') {
     // Also revives an order that was auto-cancelled as stale but paid afterwards (tab left open overnight).
     // This webhook may get there before /verify (closed tab): the one-time work happens in finalizePaidOrder.
-    await finalizePaidOrder(db, { rzpOrderId: payment.order_id, paymentId: payment.id });
+    await finalizePaidOrder(db, { rzpOrderId: payment.order_id, paymentId: payment.id, trusted: true });
   } else if (event.event === 'payment.failed') {
     // Record the last failure inside the notes JSON so a retry on the same order keeps its subscription details.
     const { data: o } = await db.from('orders').select('id, notes').eq('razorpay_order_id', payment.order_id).eq('status', 'pending').maybeSingle();

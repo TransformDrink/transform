@@ -9,7 +9,7 @@ export const metadata = { title: 'Order confirmed | Transform', robots: { index:
 export const dynamic = 'force-dynamic';
 
 const short = (id) => String(id || '').slice(0, 8).toUpperCase();
-const STATUS = { pending: 'Awaiting payment', paid: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
+const STATUS = { pending: 'Awaiting payment', placed: 'Order placed · cash on delivery', paid: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
 
 /**
  * Thank-you page after a one-time order. Guests reach it with the token /verify returned
@@ -28,13 +28,16 @@ export default async function OrderPage({ params, searchParams }) {
 
   const a = o.shipping_address || {};
   const paid = o.status !== 'pending' && o.status !== 'cancelled';
+  const cod = o.status === 'placed';
+  let codFee = 0;
+  try { codFee = Number(JSON.parse(o.notes || '{}').cod_fee_inr || 0); } catch { codFee = 0; }
   const email = o.email || null;
   return (
     <main className="thanks-page">
       <section className="wrap">
         <div className="thanks">
           <div className="thanks-head">
-            <span className="k">{paid ? 'Order confirmed' : STATUS[o.status] || o.status}</span>
+            <span className="k">{cod ? 'Order placed · cash on delivery' : paid ? 'Order confirmed' : STATUS[o.status] || o.status}</span>
             <h1>{paid ? 'Thanks, your Transform is on its way.' : 'We have your order.'}</h1>
             <p className="lead">Order #{short(o.id)} · {date(o.created_at)}{email ? <> · confirmation to <b>{email}</b></> : null}</p>
           </div>
@@ -47,7 +50,8 @@ export default async function OrderPage({ params, searchParams }) {
               <div className="thanks-sum">
                 {Number(o.discount_inr) > 0 && <div><span>Coupon {o.coupon_code}</span><b>−{inr(o.discount_inr)}</b></div>}
                 <div><span>Delivery</span><b>{Number(o.shipping_inr) > 0 ? inr(o.shipping_inr) : 'Free'}</b></div>
-                <div className="total"><span>Paid</span><b>{inr(o.total_inr)}</b></div>
+                {codFee > 0 && <div><span>Cash on delivery fee</span><b>{inr(codFee)}</b></div>}
+                <div className="total"><span>{cod ? 'Pay on delivery' : 'Paid'}</span><b>{inr(o.total_inr)}</b></div>
               </div>
             </div>
             <div className="card">

@@ -5,7 +5,8 @@ import { Who, Empty, Head, tally } from '../ui';
 import { expireStalePendingOrders } from '@/lib/orders';
 import { syncShipments } from '@/lib/ithink';
 
-const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
+const FLOW = ['pending', 'placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
+const isCod = (o) => { try { return Boolean(JSON.parse(o.notes || '{}').cod); } catch { return false; } };
 const cycleOf = (o) => { try { return JSON.parse(o.notes || '{}').cycle || 0; } catch { return 0; } };
 
 export default async function Orders({ searchParams }) {
@@ -25,7 +26,7 @@ export default async function Orders({ searchParams }) {
 
   return (
     <>
-      <Head title="Orders">Every checkout, newest first. Move an order along the pipeline as you pack and ship it.</Head>
+      <Head title="Orders">Every checkout, newest first. Move an order along the pipeline as you pack and ship it. <b>placed</b> = cash on delivery, the courier collects the amount.</Head>
       <article className="card">
         <div className="card-head">
           <h2>{status === 'all' ? 'All orders' : status}</h2>
@@ -67,6 +68,7 @@ export default async function Orders({ searchParams }) {
                     </td>
                     <td className="num">
                       <b>{inr(o.total_inr)}</b>
+                      {(o.status === 'placed' || isCod(o)) && <span className="meta">cash on delivery</span>}
                       {o.coupon_code && <span className="meta">{o.coupon_code} −{inr(o.discount_inr)}</span>}
                       {o.payment_ref && <span className="meta id" title={o.payment_ref}>{o.payment_ref.replace(/^pay_/, '')}</span>}
                     </td>

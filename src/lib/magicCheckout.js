@@ -37,7 +37,7 @@ export async function payWithMagic({ lines, router, onDone, onError, onCancel })
     modal: { ondismiss: () => onCancel?.() },
     handler: async (resp) => {
       try {
-        const v = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) });
+        const v = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...resp, razorpay_order_id: resp?.razorpay_order_id || data.order_id }) });
         const vd = await v.json();
         if (!v.ok || !vd.success) throw new Error(vd.error || 'Payment could not be verified.');
         trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal, shipping: 0, mode: 'once' });
@@ -45,7 +45,7 @@ export async function payWithMagic({ lines, router, onDone, onError, onCancel })
         router.push(`/order/${vd.order_id}?t=${vd.token || ''}`);
         router.refresh();
       } catch (err) {
-        onError?.(err.message + ' If money was deducted, email info@drinktransform.com with your payment ID ' + resp.razorpay_payment_id + '.');
+        onError?.(err.message + (resp?.razorpay_payment_id ? ' If money was deducted, email info@drinktransform.com with your payment ID ' + resp.razorpay_payment_id + '.' : ''));
       }
     },
   });

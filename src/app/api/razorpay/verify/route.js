@@ -17,9 +17,7 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }); }
   const { razorpay_order_id, razorpay_subscription_id, razorpay_payment_id, razorpay_signature } = body || {};
-  if ((!razorpay_order_id && !razorpay_subscription_id) || !razorpay_payment_id || !razorpay_signature) {
-    return NextResponse.json({ error: 'Missing payment fields.' }, { status: 400 });
-  }
+  if (!razorpay_order_id && !razorpay_subscription_id) return NextResponse.json({ error: 'Missing payment fields.' }, { status: 400 });
   const db = createAdminClient();
 
   if (razorpay_subscription_id) {
@@ -37,10 +35,11 @@ export async function POST(request) {
     return NextResponse.json({ success: true, order_id: orderId, subscription_id: sub.id, tracking_url: o?.tracking_url || null });
   }
 
-  if (!verifyPaymentSignature({ order_id: razorpay_order_id, payment_id: razorpay_payment_id, signature: razorpay_signature })) {
-    return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 });
-  }
-  const r = await finalizePaidOrder(db, { rzpOrderId: razorpay_order_id, paymentId: razorpay_payment_id });
-  if (!r.ok) return NextResponse.json({ error: r.error }, { status: 404 });
-  return NextResponse.json({ success: true, order_id: r.orderId, tracking_url: r.tracking_url, token: r.token });
+  // A valid signature proves a prepaid payment. Magic Checkout (incl. cash on delivery) may hand back
+  // only the order id; finalizePaidOrder then checks the order's status with Razorpay itself.
+  const signed = Boolean(razorpay_payment_id && razorpay_signature)
+    && verifyPaymentSignature({ order_id: razorpay_order_id, payment_id: razorpay_payment_id, signature: razorpay_signature });
+  const r = await finalizePaidOrder(db, { rzpOrderId: razorpay_order_id, paymentId: razorpay_payment_id || null, trusted: signed });
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.error === 'Order not found.' ? 404 : 400 });
+  return NextResponse.json({ success: true, order_id: r.orderId, status: r.status, tracking_url: r.tracking_url, token: r.token });
 }

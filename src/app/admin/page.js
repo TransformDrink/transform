@@ -4,8 +4,8 @@ import { Avatar, Empty, Head, tally } from './ui';
 import { expireStalePendingOrders } from '@/lib/orders';
 import { syncShipments } from '@/lib/ithink';
 
-const FLOW = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
-const PAID = ['paid', 'packed', 'shipped', 'delivered'];
+const FLOW = ['pending', 'placed', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'];
+const PAID = ['placed', 'paid', 'packed', 'shipped', 'delivered'];
 const DAY = 864e5;
 const DAYS = 14;
 /** ISO timestamp for `days` ago, read once per request. */
@@ -46,7 +46,7 @@ export default async function AdminOverview() {
   const ordersWeek = all.filter((o) => o.created_at >= weekAgo).length;
   const msgCounts = tally(msgs.data || [], 'status', ['new', 'read', 'replied', 'archived']);
   const total = all.length || 1;
-  const toPack = all.filter((o) => o.status === 'paid').length;
+  const toPack = all.filter((o) => o.status === 'paid' || o.status === 'placed').length;
   const inTransit = byStatus.packed + byStatus.shipped;
   const bookingFailed = all.filter((o) => PAID.includes(o.status) && !o.awb && o.shipment_status === 'failed').length;
   const pct = revenuePrev ? Math.round(((revenueWeek - revenuePrev) / revenuePrev) * 100) : null;

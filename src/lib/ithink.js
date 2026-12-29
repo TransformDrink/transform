@@ -70,17 +70,17 @@ async function pickupPincode() {
 }
 
 /** Cheapest courier that serves the lane for a prepaid parcel, from iThink's rate API. */
-export async function cheapestCourier({ toPincode, box, mrp }) {
+export async function cheapestCourier({ toPincode, box, mrp, cod = false }) {
   const from = await pickupPincode();
   if (!from) return null;
   const res = await post(`${BASE}/rate/check.json`, {
     from_pincode: from, to_pincode: String(toPincode),
     shipping_length_cms: String(box.length), shipping_width_cms: String(box.width), shipping_height_cms: String(box.height),
-    shipping_weight_kg: String(box.weight), order_type: 'forward', payment_method: 'prepaid', product_mrp: String(mrp),
+    shipping_weight_kg: String(box.weight), order_type: 'forward', payment_method: cod ? 'cod' : 'prepaid', product_mrp: String(mrp),
   });
   const data = res?.data;
   const rows = (Array.isArray(data) ? data : Object.values(data || {})).filter((r) => r && typeof r === 'object' && r.logistic_name);
-  const ok = rows.filter((r) => r.prepaid == null || String(r.prepaid).toUpperCase() === 'Y');
+  const ok = rows.filter((r) => cod ? (r.cod == null || String(r.cod).toUpperCase() === 'Y') : (r.prepaid == null || String(r.prepaid).toUpperCase() === 'Y'));
   ok.sort((a, b) => Number(a.rate) - Number(b.rate));
   const best = ok[0];
   return best ? { name: String(best.logistic_name).toLowerCase().replace(/\s+/g, ''), rate: Number(best.rate), tat: best.delivery_tat } : null;
@@ -109,6 +109,10 @@ export async function shipOrder(db, orderId) {
   const { data: prods } = ids.length ? await db.from('products').select('id, weight_kg, length_cm, width_cm, height_cm').in('id', ids) : { data: [] };
   const byId = Object.fromEntries((prods || []).map((p) => [p.id, p]));
   const box = parcel(order.items, byId);
+  // Cash on delivery (Magic Checkout): the courier collects the full amount; the COD fee is already inside total_inr.
+  const cod = order.status === 'placed';
+  let codFee = 0;
+  try { codFee = Number(JSON.parse(order.notes || '{}').cod_fee_inr || 0); } catch { codFee = 0; }
 
   const shipment = {
     waybill: '',
@@ -159,10 +163,10 @@ export async function shipOrder(db, orderId) {
     transaction_charges: '0',
     total_discount: '0',
     first_attemp_discount: '0',
-    cod_charges: '0',
+    cod_charges: cod ? String(codFee) : '0',
     advance_amount: '0',
-    cod_amount: '0',
-    payment_mode: 'Prepaid',
+    cod_amount: cod ? String(order.total_inr) : '0',
+    payment_mode: cod ? 'COD' : 'Prepaid',
     reseller_name: '',
     eway_bill_number: '',
     gst_number: '',
@@ -173,7 +177,7 @@ export async function shipOrder(db, orderId) {
   let logistics = process.env.ITHINK_LOGISTICS || '';
   if (!logistics) {
     try {
-      const best = await cheapestCourier({ toPincode: shipment.pin, box, mrp: order.total_inr });
+      const best = await cheapestCourier({ toPincode: shipment.pin, box, mrp: order.total_inr, cod });
       if (best) logistics = best.name;
     } catch { /* fall through: let iThink choose */ }
   }
@@ -243,7 +247,7 @@ export async function syncShipments(db, { userId = null, force = false, limit = 
   lastSync = Date.now();
   try {
     let q = db.from('orders').select('id, awb, status, shipment_status, shipped_at')
-      .not('awb', 'is', null).in('status', ['paid', 'packed', 'shipped']).order('created_at', { ascending: false }).limit(limit);
+      .not('awb', 'is', null).in('status', ['placed', 'paid', 'packed', 'shipped']).order('created_at', { ascending: false }).limit(limit);
     if (userId) q = q.eq('user_id', userId);
     const { data: rows } = await q;
     if (!rows?.length) return { synced: 0 };
@@ -258,7 +262,7 @@ export async function syncShipments(db, { userId = null, force = false, limit = 
         const patch = {};
         if (c.shipment_status && c.shipment_status !== r.shipment_status) patch.shipment_status = c.shipment_status;
         if (c.status === 'delivered' && r.status !== 'delivered') patch.status = 'delivered';
-        if (c.status === 'shipped' && (r.status === 'paid' || r.status === 'packed')) patch.status = 'shipped';
+        if (c.status === 'shipped' && ['placed', 'paid', 'packed'].includes(r.status)) patch.status = 'shipped';
         if ((c.status === 'shipped' || c.status === 'delivered') && !r.shipped_at) patch.shipped_at = new Date().toISOString();
         if (!Object.keys(patch).length) continue;
         const { error } = await db.from('orders').update(patch).eq('id', r.id);

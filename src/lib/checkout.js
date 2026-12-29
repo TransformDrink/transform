@@ -9,6 +9,11 @@ import { SITE_URL } from '@/lib/siteUrl';
 
 /** Razorpay Magic Checkout (phone OTP, saved addresses, coupons, pay: all inside Razorpay's window). Needs activation on the account. */
 export const magicEnabled = () => ['1', 'true', 'yes', 'on'].includes(String(process.env.RAZORPAY_MAGIC_CHECKOUT || '').toLowerCase());
+/** Cash on delivery inside Magic Checkout: on unless MAGIC_COD=0. COD_FEE_INR (default 0) is added to the order. */
+export const codOffered = () => !['0', 'false', 'no', 'off'].includes(String(process.env.MAGIC_COD || '').toLowerCase());
+export const codFeeInr = () => Math.max(0, Number(process.env.COD_FEE_INR || 0) || 0);
+/** Statuses that mean "confirmed, ship it": prepaid or cash on delivery. */
+export const CONFIRMED = ['placed', 'paid', 'packed', 'shipped', 'delivered'];
 
 /* ---------- thank-you page token (guests have no session to prove the order is theirs) ---------- */
 const tokenSecret = () => process.env.RAZORPAY_KEY_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'transform';
@@ -77,29 +82,37 @@ export async function linkCustomerAccount(db, order, { email, name, phone, addre
   }
 }
 
-/* ---------- finalize a paid one-time order ---------- */
+/* ---------- finalize a confirmed one-time order (prepaid or COD) ---------- */
 /**
- * Mark the order paid (once), pull what Razorpay collected in Magic Checkout (address, email, phone,
- * coupon, shipping fee, final amount) onto the row, attach the account, count the coupon and book the
- * courier. Safe to call from /verify and from the webhook: the one-time work runs for whichever lands first.
- * Returns { ok, orderId, tracking_url, token } or { ok: false, error }.
+ * Mark the order paid (prepaid) or placed (cash on delivery), once; pull what Razorpay collected in
+ * Magic Checkout (address, email, phone, coupon, shipping and COD fees, final amount) onto the row,
+ * attach the account, count the coupon and book the courier. Safe to call from /verify and from the
+ * webhook: the one-time work runs for whichever lands first. For Magic orders Razorpay's own order
+ * status is the proof (paid / placed), so a missing payment signature is fine there.
+ * Returns { ok, orderId, status, tracking_url, token } or { ok: false, error }.
  */
-export async function finalizePaidOrder(db, { rzpOrderId, paymentId }) {
+export async function finalizePaidOrder(db, { rzpOrderId, paymentId, trusted = false }) {
   const { data: order } = await db.from('orders').select('*').eq('razorpay_order_id', rzpOrderId).maybeSingle();
   if (!order) return { ok: false, error: 'Order not found.' };
+  const notes = parseNotes(order.notes);
 
-  const { data: marked } = await db.from('orders').update({ status: 'paid', payment_ref: paymentId })
+  let rz = null;
+  if (notes.magic) {
+    try { rz = await razorpay().orders.fetch(rzpOrderId); } catch (e) { console.error('orders.fetch', e?.message || e); }
+    if (!trusted && !['paid', 'placed'].includes(rz?.status)) return { ok: false, error: 'Payment not completed yet.' };
+  } else if (!trusted) return { ok: false, error: 'Payment verification failed.' };
+  const cod = rz?.status === 'placed' || Number(rz?.cod_fee) > 0 && rz?.status !== 'paid';
+  const status = cod ? 'placed' : 'paid';
+
+  const { data: marked } = await db.from('orders').update({ status, payment_ref: paymentId || (cod ? `cod_${rzpOrderId}` : null) })
     .eq('id', order.id).in('status', ['pending', 'cancelled']).is('payment_ref', null).select('id');
   const first = Boolean(marked?.length);
 
   if (first) {
-    const notes = parseNotes(order.notes);
     let customer = { email: order.email, name: order.shipping_address?.name, phone: order.shipping_address?.phone, address: null };
     const patch = {};
     if (notes.magic) {
-      // Magic Checkout: the customer typed everything in Razorpay's window; fetch it from the order.
-      let rz = null;
-      try { rz = await razorpay().orders.fetch(rzpOrderId); } catch (e) { console.error('orders.fetch', e?.message || e); }
+      // Magic Checkout: the customer typed everything in Razorpay's window; take it from the order.
       const cd = rz?.customer_details || {};
       const sa = cd.shipping_address || cd.billing_address || {};
       if (sa.line1 || sa.zipcode) {
@@ -116,7 +129,7 @@ export async function finalizePaidOrder(db, { rzpOrderId, paymentId }) {
         patch.coupon_code = normalizeCode(promo[0].code) || null;
         patch.discount_inr = promo.reduce((s, p) => s + Number(p.value || 0), 0) / 100;
       }
-      patch.notes = JSON.stringify({ ...notes, payment_method: rz?.payments?.[0]?.method || undefined, promotions: promo.map((p) => p.code) });
+      patch.notes = JSON.stringify({ ...notes, cod: cod || undefined, cod_fee_inr: rz?.cod_fee ? Number(rz.cod_fee) / 100 : undefined, promotions: promo.map((p) => p.code) });
       if (Object.keys(patch).length) await db.from('orders').update(patch).eq('id', order.id);
       customer = {
         email: patch.email || order.email, name: patch.shipping_address?.name || customer.name, phone: patch.shipping_address?.phone || customer.phone,
@@ -137,5 +150,5 @@ export async function finalizePaidOrder(db, { rzpOrderId, paymentId }) {
     const shipment = await shipOrder(db, order.id);
     if (shipment.ok) tracking_url = shipment.tracking_url;
   }
-  return { ok: true, orderId: order.id, tracking_url, token: thankYouToken(order.id) };
+  return { ok: true, orderId: order.id, status, tracking_url, token: thankYouToken(order.id) };
 }

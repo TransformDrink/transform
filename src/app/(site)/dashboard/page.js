@@ -14,7 +14,7 @@ import { syncShipments } from '@/lib/ithink';
 
 export const metadata = { title: 'Your account | Transform' };
 
-const STATUS = { pending: 'Pending', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
+const STATUS = { pending: 'Pending', placed: 'Cash on delivery', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
 
 export default async function Dashboard({ searchParams }) {
   const { paid, sub: paidSub, suberr } = await searchParams;
@@ -71,7 +71,7 @@ export default async function Dashboard({ searchParams }) {
                     <td><span className={`pill-tag ${o.status}`}>{STATUS[o.status] || o.status}</span></td>
                     <td>
                       {o.tracking_url ? <a href={o.tracking_url} target="_blank" rel="noopener">Track{o.courier ? ` · ${o.courier}` : ''} →</a>
-                        : o.status === 'paid' ? <span className="muted">Preparing shipment</span>
+                        : (o.status === 'paid' || o.status === 'placed') ? <span className="muted">Preparing shipment</span>
                         : <span className="muted">—</span>}
                     </td>
                   </tr>

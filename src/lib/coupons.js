@@ -32,7 +32,7 @@ export async function validateCoupon(db, { code, userId, subtotal, mode = 'once'
   if (coupon.max_uses != null && coupon.used_count >= coupon.max_uses) return { ok: false, error: 'That code has been fully redeemed.' };
   if (coupon.per_user_limit != null && userId) {
     const { count } = await db.from('orders').select('*', { count: 'exact', head: true })
-      .eq('user_id', userId).eq('coupon_code', c).in('status', ['paid', 'packed', 'shipped', 'delivered']);
+      .eq('user_id', userId).eq('coupon_code', c).in('status', ['placed', 'paid', 'packed', 'shipped', 'delivered']);
     if ((count || 0) >= coupon.per_user_limit) return { ok: false, error: 'You have already used this code.' };
   }
   const discount = computeDiscount(coupon, subtotal);
