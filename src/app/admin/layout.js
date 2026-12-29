@@ -4,6 +4,7 @@ import { getSession } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { signOut } from '@/app/auth/actions';
 import AdminNav from './AdminNav';
+import AdminLogin from './AdminLogin';
 import './admin.css';
 
 export const metadata = {
@@ -13,11 +14,13 @@ export const metadata = {
 
 /**
  * Admin HQ shell. Lives at /admin, is never linked from the public site, and renders
- * without the storefront nav/footer. Non-admins are bounced to their account.
+ * without the storefront nav/footer. Signed-out visitors get the HQ sign-in form (no redirect
+ * to the public /signin); signed-in non-admins are bounced to their account.
  */
 export default async function HqLayout({ children }) {
   const { user, profile } = await getSession();
-  if (!user) redirect('/signin?next=/admin');
+  // Signed out: show HQ's own email + password screen here, never the storefront sign-in.
+  if (!user) return <AdminLogin />;
   if (profile?.role !== 'admin') redirect('/dashboard');
 
   const db = createAdminClient();

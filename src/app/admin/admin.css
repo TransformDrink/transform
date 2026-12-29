@@ -41,6 +41,23 @@
 .hq-links button { font: inherit; font-size: 12.5px; font-weight: 500; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: background .2s; }
 .hq-links button:hover { background: rgba(255, 255, 255, .2); }
 
+/* ---------- HQ sign-in (signed-out /admin) ---------- */
+.hq-login { min-height: 100vh; display: grid; place-items: center; padding: 40px var(--gutter); background: radial-gradient(90% 60% at 50% 0%, rgba(27, 18, 196, .55), transparent 60%), #0B0A3A; color: var(--ink); }
+.hq-login-card { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 34px 32px 30px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); display: flex; flex-direction: column; }
+.hq-login-card .brand { display: flex; align-items: center; gap: 9px; margin-bottom: 26px; }
+.hq-login-card .brand img { width: 26px; height: 26px; object-fit: contain; }
+.hq-login-card .brand b { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; }
+.hq-login-card .brand span { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .18em; padding: 3px 7px; border-radius: 4px; background: var(--blue); color: #fff; }
+.hq-login-card h1 { font-size: 40px; text-transform: uppercase; line-height: .95; margin-bottom: 8px; }
+.hq-login-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 22px; }
+.hq-login-card label { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.hq-login-card input { font: inherit; font-size: 15px; color: var(--ink); background: #fff; border: 1px solid var(--hair); border-radius: 8px; padding: 12px 14px; width: 100%; margin-bottom: 14px; transition: border-color .2s, box-shadow .2s; }
+.hq-login-card input:focus-visible { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.hq-login-card .go { font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: linear-gradient(180deg, #1B12C4, #11089B); border: 0; border-radius: 999px; padding: 13px 18px; margin-top: 4px; cursor: pointer; transition: transform .15s, box-shadow .2s; box-shadow: 0 12px 26px -10px rgba(17, 8, 155, .6); }
+.hq-login-card .go:hover:not(:disabled) { transform: translateY(-1px); }
+.hq-login-card .go:disabled { opacity: .6; cursor: default; }
+.hq-login-card .err { margin: 14px 0 0; color: #B4231F; font-size: 13.5px; }
+
 /* ---------- workspace ---------- */
 .hq-main { min-width: 0; padding: 30px 36px 80px; }
 .adm-main { max-width: 1400px; margin-inline: auto; display: flex; flex-direction: column; gap: 20px; min-width: 0; }

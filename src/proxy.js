@@ -20,7 +20,8 @@ export async function proxy(request) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
-  const needsAuth = pathname.startsWith('/dashboard') || pathname.startsWith('/admin');
+  // /admin is gated by its own layout (it renders the HQ sign-in form), so only /dashboard redirects here.
+  const needsAuth = pathname.startsWith('/dashboard');
 
   if (needsAuth && !user) {
     const url = request.nextUrl.clone();
