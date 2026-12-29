@@ -12,7 +12,8 @@ export default function SignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [state, setState] = useState({ busy: false, msg: '', error: params.get('error') ? 'Sign-in failed. Please try again.' : '' });
+  const NOT_HERE = 'This account cannot be used on the website.';
+  const [state, setState] = useState({ busy: false, msg: '', error: params.get('error') === 'admin' ? NOT_HERE : params.get('error') ? 'Sign-in failed. Please try again.' : '' });
 
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
@@ -32,8 +33,11 @@ export default function SignInForm() {
     setState({ busy: true, msg: '', error: '' });
     const supabase = createClient();
     if (mode === 'signin') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return setState({ busy: false, msg: '', error: error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message });
+      // HQ accounts never sign in on the storefront.
+      const { data: p } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
+      if (p?.role === 'admin') { await supabase.auth.signOut(); return setState({ busy: false, msg: '', error: NOT_HERE }); }
       router.push(next);
       router.refresh();
     } else {

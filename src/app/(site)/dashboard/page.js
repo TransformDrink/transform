@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import { signOut } from '@/app/auth/actions';
 import { inr, date, short } from '@/lib/format';
@@ -19,8 +19,8 @@ export default async function Dashboard({ searchParams }) {
   const { paid } = await searchParams;
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/signin?next=/dashboard');
-  // Admin accounts live in HQ, not in the customer dashboard.
-  if (profile?.role === 'admin') redirect('/admin');
+  // HQ accounts have no customer dashboard.
+  if (profile?.role === 'admin') notFound();
 
   const admin = createAdminClient();
   await Promise.all([expireStalePendingOrders(admin), syncShipments(admin, { userId: user.id })]);

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { trackPurchase } from '@/lib/track';
 import { createClient } from '@/lib/supabase/client';
+import { getCustomer } from '@/lib/supabase/customer';
 import { inr } from '@/lib/format';
 import { quote, SHIPPING_INR } from '@/lib/pricing';
 import { useCart } from '@/lib/cart';
@@ -47,7 +48,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     let active = true;
     (async () => {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await getCustomer(supabase);
       if (!user) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
       const { data: p } = await supabase.from('profiles').select('full_name, phone, address_line, city, pincode').eq('id', user.id).maybeSingle();
       const saved = normalizeAddress({ ...EMPTY, ...(p || {}) });
@@ -221,7 +222,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
 /** Resolve to true when signed in; otherwise send the customer to sign in and come back to `returnTo`. */
 export async function ensureSignedIn(router, returnTo) {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCustomer(supabase);
   if (user) return true;
   router.push('/signin?next=' + encodeURIComponent(returnTo));
   return false;

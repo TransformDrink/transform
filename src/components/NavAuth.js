@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { getCustomer } from '@/lib/supabase/customer';
 
-/** Sign in / Account link in the site nav. The admin HQ is deliberately not linked from here. */
+/** Sign in / Account link in the site nav. The admin HQ is deliberately not linked from here; admin accounts show as signed out. */
 export default function NavAuth({ className = '' }) {
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
   // Without Supabase configured there is nothing to load, so the link is ready immediately.
@@ -13,7 +14,7 @@ export default function NavAuth({ className = '' }) {
     const supabase = createClient();
     let active = true;
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await getCustomer(supabase);
       if (active) setState({ user, ready: true });
     };
     load();
