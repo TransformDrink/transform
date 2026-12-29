@@ -37,6 +37,10 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
   const [fieldErr, setFieldErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [code, setCode] = useState('');
+  const [coupon, setCoupon] = useState(null);      // { code, discount, label } once applied
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponErr, setCouponErr] = useState('');
 
   // Prefill from the saved profile.
   useEffect(() => {
@@ -60,7 +64,31 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
   const quotes = lines.map((l) => ({ ...l, q: quote(l.product, { mode, qty: l.qty }) }));
   const subtotal = quotes.reduce((s, l) => s + (l.q?.subtotal || 0), 0);
   const mrpTotal = quotes.reduce((s, l) => s + (l.q ? l.q.mrp * l.qty : 0), 0);
-  const total = subtotal + SHIPPING_INR;
+  const discount = Math.min(coupon?.discount || 0, subtotal);
+  const total = subtotal - discount + SHIPPING_INR;
+
+  function orderBody() {
+    return mode === 'subscribe'
+      ? { product_id: lines[0].product.id, qty: lines[0].qty, mode: 'subscribe', interval_days: interval, address: normalizeAddress(addr), coupon: coupon?.code || '' }
+      : { items: lines.map((l) => ({ product_id: l.product.id, qty: l.qty })), mode: 'once', address: normalizeAddress(addr), coupon: coupon?.code || '' };
+  }
+
+  async function applyCoupon() {
+    const c = code.trim().toUpperCase();
+    if (!c || couponBusy) return;
+    setCouponBusy(true); setCouponErr('');
+    try {
+      const res = await fetch('/api/coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...orderBody(), coupon: c }) });
+      const data = await res.json();
+      if (res.status === 401) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
+      if (!res.ok) throw new Error(data.error || 'That code did not work.');
+      setCoupon(data); setCode('');
+    } catch (err) {
+      setCoupon(null); setCouponErr(err.message);
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   function setField(k, v) {
     setAddr((a) => ({ ...a, [k]: v }));
@@ -75,14 +103,12 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
     setError('');
     setBusy(true);
     try {
-      const body = mode === 'subscribe'
-        ? { product_id: lines[0].product.id, qty: lines[0].qty, mode: 'subscribe', interval_days: interval, address: normalizeAddress(addr) }
-        : { items: lines.map((l) => ({ product_id: l.product.id, qty: l.qty })), mode: 'once', address: normalizeAddress(addr) };
-      const res = await fetch('/api/razorpay/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/razorpay/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderBody()) });
       const data = await res.json();
       if (res.status === 401) { router.push('/signin?next=' + encodeURIComponent(returnTo)); return; }
       if (!res.ok) {
-        if (data.field) { setFieldErr({ [data.field]: data.error }); setEditing(true); }
+        if (data.field === 'coupon') { setCoupon(null); setCouponErr(data.error); }
+        else if (data.field) { setFieldErr({ [data.field]: data.error }); setEditing(true); }
         throw new Error(data.error || 'Could not start checkout.');
       }
       await loadRazorpay();
@@ -96,7 +122,7 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
             const v = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) });
             const vd = await v.json();
             if (!v.ok || !vd.success) throw new Error(vd.error || 'Payment could not be verified.');
-            trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal, shipping: SHIPPING_INR, mode });
+            trackPurchase({ orderId: vd.order_id, lines: quotes, subtotal: subtotal - discount, shipping: SHIPPING_INR, mode });
             if (mode === 'once') clear();
             router.push('/dashboard?paid=' + vd.order_id);
             router.refresh();
@@ -153,13 +179,32 @@ export default function Checkout({ lines, mode = 'once', interval = 30, onBack, 
         )}
       </div>
 
+      <div className="coupon-box">
+        {coupon ? (
+          <div className="coupon-on">
+            <span><b>{coupon.code}</b> applied · {coupon.label}{mode === 'subscribe' ? ' on today\u2019s payment' : ''}</span>
+            <button type="button" onClick={() => { setCoupon(null); setCouponErr(''); }}>Remove</button>
+          </div>
+        ) : (
+          <div className="coupon">
+            <label>Coupon code
+              <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); if (couponErr) setCouponErr(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } }} placeholder="Have a code?" maxLength={24} autoComplete="off" spellCheck={false} />
+            </label>
+            <button type="button" onClick={applyCoupon} disabled={couponBusy || !code.trim()}>{couponBusy ? 'Checking…' : 'Apply'}</button>
+          </div>
+        )}
+        {couponErr && <p className="coupon-err" role="alert">{couponErr}</p>}
+      </div>
+
       <div className="summary">
         {quotes.map((l) => (
           <div key={l.product.id}><span>{l.product.name} × {l.qty}{mode === 'subscribe' ? ' · subscription' : ''}</span><b>{inr(l.q?.subtotal)}</b></div>
         ))}
         {mrpTotal > subtotal && <div className="muted"><span>MRP {inr(mrpTotal)} · you save</span><b>{inr(mrpTotal - subtotal)}</b></div>}
+        {discount > 0 && <div className="disc"><span>Coupon {coupon.code}</span><b>−{inr(discount)}</b></div>}
         <div><span>Delivery</span><b>{SHIPPING_INR ? inr(SHIPPING_INR) : 'Free'}</b></div>
-        <div className="total"><span>{mode === 'subscribe' ? 'Charged today & each delivery' : 'Total'}</span><b>{inr(total)}</b></div>
+        <div className="total"><span>{mode === 'subscribe' ? (discount > 0 ? 'Charged today' : 'Charged today & each delivery') : 'Total'}</span><b>{inr(total)}</b></div>
+        {mode === 'subscribe' && discount > 0 && <div className="muted"><span>Each delivery after that</span><b>{inr(subtotal + SHIPPING_INR)}</b></div>}
         <small>Prices include GST.</small>
       </div>
 

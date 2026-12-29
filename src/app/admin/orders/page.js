@@ -64,7 +64,7 @@ export default async function Orders({ searchParams }) {
                         </div>
                       ) : <span className="muted">No address</span>}
                     </td>
-                    <td className="num"><b>{inr(o.total_inr)}</b></td>
+                    <td className="num"><b>{inr(o.total_inr)}</b>{o.coupon_code && <span className="muted" style={{ display: 'block', fontSize: 12 }}>{o.coupon_code} −{inr(o.discount_inr)}</span>}</td>
                     <td>{o.payment_ref ? <span className="id">{o.payment_ref}</span> : <span className="muted">—</span>}</td>
                     <td>
                       {o.awb ? (

@@ -36,16 +36,18 @@ export async function expireStalePendingOrders(db) {
 /**
  * The user's most recent pending order with the same cart, total and subscription interval,
  * created within the TTL and already linked to a Razorpay order. Null when there is none.
+ * If the orders table has no coupon_code column yet the select fails and nothing is reused.
  */
-export async function findReusablePendingOrder(db, { userId, items, totalInr, intervalDays }) {
+export async function findReusablePendingOrder(db, { userId, items, totalInr, intervalDays, couponCode = null }) {
   const since = new Date(Date.now() - PENDING_TTL_HOURS * 3600 * 1000).toISOString();
   const { data: rows } = await db.from('orders')
-    .select('id, razorpay_order_id, items, total_inr, notes')
+    .select('id, razorpay_order_id, items, total_inr, notes, coupon_code')
     .eq('user_id', userId).eq('status', 'pending').not('razorpay_order_id', 'is', null)
     .gte('created_at', since).order('created_at', { ascending: false }).limit(10);
   const sig = cartSignature(items);
   for (const r of rows || []) {
     if (Number(r.total_inr) !== Number(totalInr)) continue;
+    if ((r.coupon_code || null) !== (couponCode || null)) continue;
     if (cartSignature(r.items) !== sig) continue;
     const n = parseNotes(r.notes);
     const wantSub = items.some((i) => i.mode === 'subscribe');

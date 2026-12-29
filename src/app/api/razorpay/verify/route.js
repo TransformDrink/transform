@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { verifyPaymentSignature } from '@/lib/razorpay/server';
 import { shipOrder } from '@/lib/ithink';
 import { parseNotes } from '@/lib/orders';
+import { redeemCoupon } from '@/lib/coupons';
 
 export const runtime = 'nodejs';
 
@@ -28,13 +29,16 @@ export async function POST(request) {
   }
 
   const db = createAdminClient();
-  const { data: order } = await db.from('orders').select('id, user_id, status, items, notes, payment_ref').eq('razorpay_order_id', razorpay_order_id).single();
+  const { data: order } = await db.from('orders').select('id, user_id, status, items, notes, payment_ref, coupon_code').eq('razorpay_order_id', razorpay_order_id).single();
   if (!order || order.user_id !== user.id) return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
 
   // Pending, or auto-cancelled as stale but never paid (tab left open past the TTL): mark it paid now.
-  const unpaid = order.status === 'pending' || (order.status === 'cancelled' && !order.payment_ref);
-  if (unpaid) {
-    await db.from('orders').update({ status: 'paid', payment_ref: razorpay_payment_id }).eq('id', order.id);
+  // The update is conditional on payment_ref being unset, so whichever of /verify and the webhook
+  // lands first does the one-time work (subscription row, coupon redemption).
+  const { data: marked } = await db.from('orders').update({ status: 'paid', payment_ref: razorpay_payment_id })
+    .eq('id', order.id).in('status', ['pending', 'cancelled']).is('payment_ref', null).select('id');
+  if (marked?.length) {
+    await redeemCoupon(db, order.coupon_code);
     const sub = parseNotes(order.notes);
     if (sub.subscribe) {
       const item = order.items?.[0];
