@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
  * POST /api/razorpay/webhook — backup for payments that completed but never hit /verify
  * (closed tab, network drop), and the only path for recurring subscription charges.
  * Configure in Razorpay Dashboard → Settings → Webhooks with events payment.captured,
- * payment.failed, order.paid, order.placed (COD) and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
+ * payment.failed, payment.pending (COD), order.paid and every subscription.* event, secret = RAZORPAY_WEBHOOK_SECRET.
  */
 export async function POST(request) {
   const raw = await request.text();
@@ -40,6 +40,9 @@ export async function POST(request) {
   if (event.event === 'payment.captured') {
     // Also revives an order that was auto-cancelled as stale but paid afterwards (tab left open overnight).
     // This webhook may get there before /verify (closed tab): the one-time work happens in finalizePaidOrder.
+    await finalizePaidOrder(db, { rzpOrderId: payment.order_id, paymentId: payment.id, trusted: true });
+  } else if (event.event === 'payment.pending' && payment.method === 'cod') {
+    // Cash on delivery placed in Magic Checkout (Razorpay has no order.placed webhook event).
     await finalizePaidOrder(db, { rzpOrderId: payment.order_id, paymentId: payment.id, trusted: true });
   } else if (event.event === 'payment.failed') {
     // Record the last failure inside the notes JSON so a retry on the same order keeps its subscription details.
