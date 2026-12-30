@@ -94,7 +94,7 @@ export default function Story({ products = [] }) {
             </div>
             <a className="slide" href="#formula"><img src="/assets/can-shot.webp" alt="" loading="lazy" /><span className="cap"><b>{"Ingredients & benefits"}</b><small>{"Six functional ingredients, every amount stated"}</small></span></a>
             <div className="slide"><img src="/assets/can-gym.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pre-training ritual"}</b><small>{"One can as part of your routine before the session"}</small></span></div>
-            <a className="slide" href="/product"><img src="/assets/can-wide.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pack of 12"}</b><small>{"The performance pack. One pack, twelve sessions."}</small></span></a>
+            <a className="slide pack" href="/product"><img src="/assets/can-wide.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pack of 12"}</b><small>{"The performance pack. One pack, twelve sessions."}</small></span></a>
             </StageCarousel>
             <BuyTeaser products={products} />
           </div>
