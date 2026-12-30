@@ -45,7 +45,7 @@ export default function Testimonials() {
         </div>
       </div>
       <div className={`vo-marquee${loud ? ' hold' : ''}`}>
-        <ul className="vo-grid" ref={rowRef} style={{ '--vo-dur': `${FEEDBACK.length * 7}s` }}>
+        <ul className="vo-grid" ref={rowRef} style={{ '--vo-dur': `${FEEDBACK.length * 8}s` }}>
           {copies.map((c) => FEEDBACK.map((t) => {
             const key = `${t.slug}-${c}`;
             return (

@@ -10,7 +10,7 @@ const BANNERS = {
 
 export default function Hero() {
   return (
-    <section id="hero" className="bhero" aria-labelledby="hero-h">
+    <section id="hero" className="bhero" aria-labelledby="hero-h" style={{ '--bhero-m': `url(${BANNERS.mobile})` }}>
       <h1 id="hero-h" className="sr-only">{"Transform Performance Energy. Engineered for athletes."}</h1>
       <a className="bhero-link" href="/product" aria-label="Drink Transform – shop packs">
         <picture>
