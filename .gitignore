@@ -44,3 +44,4 @@ next-env.d.ts
 # local banner generation scratch
 .banners-work/
 public/_design/
+public/assets/banners/*.png

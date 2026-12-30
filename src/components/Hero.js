@@ -1,33 +1,23 @@
-/** Home hero: headline left, Citrus Blue splash shot right (square crop on phones). */
-const CHIPS = ['100 mg caffeine', '100 mg L-Theanine', '0 g sugar', 'Electrolytes'];
+/**
+ * Home hero: the campaign banner (dark can close-up, "Drink Transform"), wide on desktop and portrait
+ * on phones. The copy lives in the image, so the whole banner links to the product page; the real
+ * headline stays in the markup for search engines and screen readers.
+ */
+const BANNERS = {
+  desktop: '/assets/banners/banner-dark-desktop.webp',
+  mobile: '/assets/banners/banner-dark-mobile.webp',
+};
 
 export default function Hero() {
   return (
-    <section id="hero" className="splash" aria-labelledby="hero-h">
-      <div className="hs-wrap">
-        <div className="hs-copy">
-          <span className="k hs-k">{"Performance energy · Citrus Blue · 330 ml"}</span>
-          <h1 id="hero-h" className="hs-h">
-            <span className="l1">{"Engineered for athletes."}</span>
-            <span className="l2">{"Designed for performance."}</span>
-          </h1>
-          <p className="hs-tag">{"Performance fuel. Beyond stimulation."}</p>
-          <p className="hs-sub">{"A purpose-built formula designed around the demands of training. Steady focus for the session, no crash after."}</p>
-          <div className="hs-ctas">
-            <a className="btn lg" href="/product">{"Shop packs"}</a>
-            <a className="btn lg ghost" href="#before">{"Performance over stimulation"}</a>
-          </div>
-          <ul className="hs-chips" aria-label="Per can">
-            {CHIPS.map((c) => <li key={c}>{c}</li>)}
-          </ul>
-        </div>
-        <div className="hs-art" aria-hidden="true">
-          <picture>
-            <source media="(max-width:760px)" srcSet="/assets/hero-splash.webp" />
-            <img src="/assets/hero-splash-wide.webp" alt="" width="760" height="756" fetchPriority="high" decoding="async" />
-          </picture>
-        </div>
-      </div>
+    <section id="hero" className="bhero" aria-labelledby="hero-h">
+      <h1 id="hero-h" className="sr-only">{"Transform Performance Energy. Engineered for athletes."}</h1>
+      <a className="bhero-link" href="/product" aria-label="Drink Transform – shop packs">
+        <picture>
+          <source media="(max-width:760px)" srcSet={BANNERS.mobile} width="756" height="1344" />
+          <img src={BANNERS.desktop} alt="" width="1344" height="756" fetchPriority="high" decoding="async" />
+        </picture>
+      </a>
     </section>
   );
 }
