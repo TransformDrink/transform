@@ -62,7 +62,7 @@ export default function Story({ products = [] }) {
                 <span>{"Citrus Blue"}</span>
                 <span>{"330 ml · Zero sugar"}</span>
               </div>
-              <img src="/assets/can.webp" alt="Transform Performance Energy, Citrus Blue, 330 ml can" width="461" height="1200" loading="lazy" />
+              <img className="photo" src="/assets/can-hand.webp" alt="A can of Transform Performance Energy, Citrus Blue, held in a gym" width="832" height="1248" loading="lazy" />
               <div className="specs">
                 <div>
                   <span>{"Caffeine"}</span>
