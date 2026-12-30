@@ -1751,3 +1751,8 @@ html.drawer-open{overflow:hidden}.cdrawer-ov{position:fixed;inset:0;z-index:80;b
 @media (max-width:900px){#story #buy .stage{background-image:url(/assets/stage-studio-mobile.webp)}#story #buy .stage img{top:42%}}
 @media (max-width:900px){#story #buy .stage img{-webkit-box-reflect:below -8px linear-gradient(transparent 76%,rgba(255,255,255,.2))}}
 @media (max-width:900px){.scar .slide.pack img{object-position:20% 50%}}
+/* Phone stage carousel: nutrition facts as the last slide; the gallery grid below is then gone on phones */
+@media (max-width:900px){.scar .slide.nf{background:#fff;color:var(--ink);border:1px solid var(--hair);padding:22px 20px 20px;display:grid;grid-template-rows:auto auto 1fr auto;gap:4px;align-content:start}.scar .slide.nf .t{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:-.01em;line-height:1;border-bottom:3px solid var(--ink);padding-bottom:8px}.scar .slide.nf>small{font-size:13px;color:var(--muted)}.scar .slide.nf dl{margin:6px 0 0;display:grid;align-content:start;font-size:14.5px}.scar .slide.nf dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--hair)}.scar .slide.nf dt{font-weight:500}.scar .slide.nf dd{margin:0;font-weight:700;white-space:nowrap}.scar .slide.nf .foot{font-size:12px;color:var(--muted);border-top:4px solid var(--ink);padding-top:8px;margin-top:6px}#buy .bgal{display:none}}
+@media (max-width:900px){.scar{min-width:0}.scar .slide.nf dt{min-width:0}
+/* Product page gallery on phones: full-bleed, one photo per screen width, no side padding */
+.pgal{padding:0 0 4px;gap:0}.pg-tile,.pg-tile.hero{flex:0 0 100%;scroll-snap-align:start;border-radius:0}}

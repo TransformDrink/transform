@@ -3,7 +3,7 @@
  * The brief lists the final images as "to be supplied": the two photos and the 12-pack tile use existing
  * assets as stand-ins; swap the `src` values once the client sends the files.
  */
-const FACTS = [
+export const FACTS = [
   ['Caffeine', '100 mg'],
   ['L-Theanine', '100 mg'],
   ['L-Citrulline', '3 g'],

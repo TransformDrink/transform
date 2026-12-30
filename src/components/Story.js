@@ -1,5 +1,5 @@
 import BuyTeaser from './BuyTeaser';
-import BuyGallery from './BuyGallery';
+import BuyGallery, { FACTS } from './BuyGallery';
 import StageCarousel from './StageCarousel';
 import { POINTERS, POINTER_ICONS } from '@/lib/pointers';
 
@@ -95,6 +95,12 @@ export default function Story({ products = [] }) {
             <a className="slide" href="#formula"><img src="/assets/can-shot.webp" alt="" loading="lazy" /><span className="cap"><b>{"Ingredients & benefits"}</b><small>{"Six functional ingredients, every amount stated"}</small></span></a>
             <div className="slide"><img src="/assets/can-gym.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pre-training ritual"}</b><small>{"One can as part of your routine before the session"}</small></span></div>
             <a className="slide pack" href="/product"><img src="/assets/can-wide.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pack of 12"}</b><small>{"The performance pack. One pack, twelve sessions."}</small></span></a>
+            <div className="slide nf">
+              <b className="t">{"Nutrition facts"}</b>
+              <small>{"Per 330 ml can"}</small>
+              <dl>{FACTS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              <small className="foot">{"Full panel as printed on the label."}</small>
+            </div>
             </StageCarousel>
             <BuyTeaser products={products} />
           </div>
