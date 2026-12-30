@@ -1,5 +1,6 @@
 import BuyTeaser from './BuyTeaser';
 import BuyGallery from './BuyGallery';
+import StageCarousel from './StageCarousel';
 import { POINTERS, POINTER_ICONS } from '@/lib/pointers';
 
 export default function Story({ products = [] }) {
@@ -63,6 +64,7 @@ export default function Story({ products = [] }) {
       <section id="buy">
         <div className="wrap">
           <div className="pdp">
+            <StageCarousel>
             <div className="stage">
               <div className="aura" aria-hidden="true"><i className="o1" /><i className="o2" /><i className="o3" /><i className="sweep" /></div>
               <div className="meta">
@@ -90,6 +92,10 @@ export default function Story({ products = [] }) {
               </div>
               <div className="plinth" aria-hidden="true" />
             </div>
+            <a className="slide" href="#formula"><img src="/assets/can-shot.webp" alt="" loading="lazy" /><span className="cap"><b>{"Ingredients & benefits"}</b><small>{"Six functional ingredients, every amount stated"}</small></span></a>
+            <div className="slide"><img src="/assets/can-gym.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pre-training ritual"}</b><small>{"One can as part of your routine before the session"}</small></span></div>
+            <a className="slide" href="/product"><img src="/assets/can-wide.webp" alt="" loading="lazy" /><span className="cap"><b>{"Pack of 12"}</b><small>{"The performance pack. One pack, twelve sessions."}</small></span></a>
+            </StageCarousel>
             <BuyTeaser products={products} />
           </div>
           <BuyGallery />
