@@ -81,6 +81,7 @@ export default function Story({ products = [] }) {
                   <b>{"6, stated"}</b>
                 </div>
               </div>
+              <div className="plinth" aria-hidden="true" />
             </div>
             <BuyTeaser products={products} />
           </div>
