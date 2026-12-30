@@ -12,6 +12,10 @@ export default function BuyTeaser({ products }) {
   const priced = products.map((p) => ({ p, q: quote(p, { mode: 'once' }) })).filter((x) => x.q);
   const from = priced.length ? Math.min(...priced.map((x) => x.q.perCan)) : null;
   const [added, setAdded] = useState(null);
+  // Phone list: one selected pack, one button (desktop shows a card per pack instead).
+  const [pick, setPick] = useState(() => (products.find((p) => p.badge) || products[0] || {}).id);
+  const picked = products.find((p) => p.id === pick);
+  const pickedQ = picked ? quote(picked, { mode: 'once' }) : null;
   // Subscription saving vs the one-time price (what the product page shows), not vs MRP.
   const bestSub = products.filter((p) => p.sub_price_inr != null && p.price_inr).map((p) => Math.round(((Number(p.price_inr) - Number(p.sub_price_inr)) / Number(p.price_inr)) * 100)).sort((a, b) => b - a)[0];
 
@@ -63,6 +67,27 @@ export default function BuyTeaser({ products }) {
             </article>
           );
         })}
+      </div>
+
+      <div className="tpick">
+        <div className="rows" role="radiogroup" aria-label="Packs">
+          {products.map((p) => {
+            const q = quote(p, { mode: 'once' });
+            const on = p.id === pick;
+            return (
+              <label key={p.id} className={on ? 'on' : ''}>
+                <input type="radio" name="tpick" value={p.id} checked={on} onChange={() => setPick(p.id)} disabled={!q} />
+                <i className="rad" aria-hidden="true" />
+                <span className="nm">{p.pack_size} cans{p.badge && <em className="pill">Best value</em>}<small>{packName(p.pack_size)}</small></span>
+                {q ? <span className="pr"><b>{inr(Math.round(q.perCan))}</b><small>per can · {inr(q.price)}</small></span> : <span className="pr"><small>Coming soon</small></span>}
+              </label>
+            );
+          })}
+        </div>
+        <button type="button" className={`go ${added === pick ? 'done' : ''}`} disabled={!pickedQ} onClick={() => picked && add(picked)} aria-live="polite">
+          <span><b>{added === pick ? 'Added ✓' : 'Add to cart'}</b><small>{picked ? `${picked.pack_size} cans${pickedQ && pickedQ.saving > 0 ? ` · Save ${inr(pickedQ.saving)}` : ''}` : ''}</small></span>
+          {pickedQ && <strong>{inr(pickedQ.price)}</strong>}
+        </button>
       </div>
 
       {bestSub > 0 && (

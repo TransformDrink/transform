@@ -45,3 +45,4 @@ next-env.d.ts
 .banners-work/
 public/_design/
 public/assets/banners/*.png
+public/_mock-*.html
