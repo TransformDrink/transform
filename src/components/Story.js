@@ -17,12 +17,19 @@ export default function Story({ products = [] }) {
         <div className="sm-head">
           <span className="k">{"Performance over stimulation"}</span>
           <h2>{"Made for the moment before training"}</h2>
+          <p>{"Beyond the temporary rush. A purpose-built formula designed around the demands of performance."}</p>
         </div>
         <ol className="sm-steps">
-          {POINTERS.map(([n, , title, body]) => (
-            <li key={n}><b>{n}</b><div><h3>{title}</h3><p>{body}</p></div></li>
+          {POINTERS.map(([n, icon, title, body]) => (
+            <li key={n}>
+              <i className="ic" aria-hidden="true">{POINTER_ICONS[icon]}</i>
+              <b>{n}</b>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
           ))}
         </ol>
+        <div className="sm-hint" aria-hidden="true"><i />{"Swipe"}</div>
       </section>
       <section className="chapter left fade" id="before">
         <div className="wrap">
